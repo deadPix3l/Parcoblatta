@@ -1,0 +1,2 @@
+class SubprocessTransform(BaseModel):
+    pass
