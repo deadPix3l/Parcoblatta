@@ -1,0 +1,22 @@
+source:
+  file:
+    - services/auth/**/*.py
+    - services/billing/**/*.py
+    - services/api/**/*.py
+
+transform:
+  - treesitter:
+      language: python
+      text: |
+        (class_definition
+          name: (identifier) @name
+        ) @class
+
+  - grep:
+      pattern: "password|secret|token"
+      mode: any
+
+sink:
+  kafka:
+    broker: kafka:9092
+    topic: security.audit

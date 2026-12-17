@@ -1,0 +1,22 @@
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter:
+      language: python
+      query: |
+        (function_definition) @function
+
+  - llm:
+      model: claude-opus-4-6
+      prompt: |
+        Rewrite this function to use async/await.
+        Return only the rewritten function, no explanation.
+        {{ content }}
+
+sink:
+  - file: refactored.patch
+  - git:
+      branch: parcoblatta/async-refactor-{{ run_id }}
+      commit_message: "refactor: convert {{ source }} to async"
+      push: false

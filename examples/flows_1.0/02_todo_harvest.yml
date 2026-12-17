@@ -1,0 +1,9 @@
+source:
+  file: src/**/*.py
+
+transform:
+  - grep:
+      pattern: "TODO|FIXME|HACK"
+
+sink:
+  file: todos.jsonl

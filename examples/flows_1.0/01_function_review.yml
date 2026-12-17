@@ -1,0 +1,19 @@
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter:
+      language: python
+      query: |
+        (function_definition
+          name: (identifier) @name
+        ) @function
+
+  - llm:
+      model: gpt-4o
+      prompt: |
+        Review this function for bugs and style issues.
+        {{ content }}
+
+sink:
+  stdout: true
