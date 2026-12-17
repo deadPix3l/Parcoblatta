@@ -1,0 +1,6 @@
+from __future__ import annotations
+
+
+class Worker:
+    def start(self) -> None: ...
+    def stop(self) -> None: ...
