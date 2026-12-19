@@ -4,6 +4,7 @@ from pathlib import Path
 from pydantic import BaseModel, BeforeValidator, Field
 
 from ..validators import ensure_list, build_union, ScalarCoercible, FlowMeta
+from .base import Source
 
 class HttpSource(ScalarCoercible, Source):
     url: str

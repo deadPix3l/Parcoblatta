@@ -1,5 +1,5 @@
-from .base import (
-    FileSource, TextSource, StdinSource,
-    GithubSource, GitSource, HttpSource, KafkaSource,
-    Source,
-)
+from .base import Source, StdinSource
+from .file import FileSource, TextSource
+from .git import GithubSource, GitSource
+from .http import HttpSource
+from .kafka import KafkaSource
