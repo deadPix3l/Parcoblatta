@@ -6,7 +6,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, BeforeValidator, Field, model_validator
 
 from parcoblatta.cli.flow.output.kafka import KafkaConfig
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 
 class Output(BaseModel):

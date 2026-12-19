@@ -13,7 +13,7 @@ from pydantic_settings import (
 )
 
 from parcoblatta.cli.flow.output.kafka import KafkaConfig
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 from .flow import Flow
 

@@ -10,7 +10,7 @@ from parcoblatta.cli.flow.config.flow import Flow, Rule
 from parcoblatta.cli.flow.config.prompt import PromptTemplate
 from parcoblatta.cli.flow.prompts import render_prompt
 from parcoblatta.scanner.scanner import match_events_from_source
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 try:
     import redpanda_connect

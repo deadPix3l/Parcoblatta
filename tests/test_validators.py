@@ -1,6 +1,6 @@
 from hypothesis import given, strategies as st
 
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 @given(...)
 def test_ensure_list_given_value_returns_wrapped_in_list(value: str | int):

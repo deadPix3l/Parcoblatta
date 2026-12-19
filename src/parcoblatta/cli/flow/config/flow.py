@@ -8,7 +8,7 @@ from pydantic import BaseModel, BeforeValidator, Field, model_validator
 
 from parcoblatta.scanner.input.code import CodeInput
 from parcoblatta.scanner.query.treesitter import TreesitterQuery
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 from .output import Output
 from .prompt import PromptTemplate
