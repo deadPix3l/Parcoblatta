@@ -18,11 +18,8 @@ def ensure_list(value: Any) -> list:
     if value is None:
         return []
 
-    if isinstance(value, (str, bytes)):
+    if isinstance(value, (str, bytes, Mapping)):
         return [value]
-
-    if isinstance(value, Mapping):
-        return list(value.items())
 
     if isinstance(value, Iterable):
         return list(value)

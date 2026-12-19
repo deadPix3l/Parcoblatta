@@ -1,5 +1,5 @@
 source:
-  file: src/**/*.py
+  - file: src/**/*.py
 
 transform:
   - treesitter:
@@ -16,4 +16,4 @@ transform:
         {{ content }}
 
 sink:
-  stdout: true
+  - stdout: true
