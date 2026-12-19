@@ -1,9 +1,14 @@
-from pydantic import BaseModel
+from typing import Annotated, ClassVar, Literal
+from pathlib import Path
+from pydantic import BaseModel, BeforeValidator, Field
 
-class GithubSource(BaseModel):
-    branch: str = "" # empty string is master/main
+from ..validators import ensure_list, build_union, ScalarCoercible, FlowMeta
+
+class GithubSource(ScalarCoercible, Source):
     repo: str
-    host: str = "https://github.com/" #change if using gitlab/forgejo/other
+    branch: str = ""
+    host: str = "https://github.com/"
 
-class GitSource(BaseModel):
+
+class GitSource(Source):
     branch: str = ""
