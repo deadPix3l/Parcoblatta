@@ -6,10 +6,12 @@ from pydantic import BaseModel, BeforeValidator, Field, model_validator
 
 
 def _type_from_name(name, bases):
-    for b in chain.from_iterable(map(attrgetter("__mro__"), bases)):
-        if name.endswith(b.__name__):
-            return b.__name__.lower()
-
+    return next((
+        b.__name__.lower()
+        for b in chain.from_iterable(map(attrgetter("__mro__"), bases)) 
+        if name.endswith(b.__name__)),
+        None
+    )
 
 class FlowMeta(type(BaseModel)):
     _registry: dict = {}
@@ -65,6 +67,22 @@ def build_union(root: type):
 
 
 class ScalarCoercible(BaseModel, metaclass=FlowMeta):  # noqa: F811
+    """ Allows certain types to set a default field if provided a single value
+
+    Example:
+        Instead of `{file: {path: str}}` you can do `{file: str}` and path is implied
+    
+    Select Which Value is implied:
+        explicit (supercedes):
+            _scalar_field = "path"
+
+        implicit:
+            first value defined in body (other than 'type' descriminator)
+
+    Limitations:
+        If you need to set more than one value, you must provide a dict
+
+    """
     _scalar_field: ClassVar[str]
     _scalar_types: ClassVar[tuple] = (str,)
 
