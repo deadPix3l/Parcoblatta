@@ -349,24 +349,29 @@ def test_flow_from_yaml(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_registry_members():
-    assert set(Source.members()) == {
+    assert set(Source.members.values()) == {
         StdinSource, FileSource, TextSource, GithubSource, HttpSource, KafkaSource,
     }
-    assert set(Transform.members()) == {
+    assert set(Transform.members.values()) == {
         GrepTransform, JqTransform, LlmTransform, SubprocessTransform, TreeSitterTransform,
     }
-    assert set(Sink.members()) == {StdoutSink, FileSink, GitSink, KafkaSink}
+    assert set(Sink.members.values()) == {StdoutSink, FileSink, GitSink, KafkaSink}
+
+
+def test_registry_keyed_by_type():
+    assert Source.members["file"] is FileSource
+    assert Sink.members["file"] is FileSink
 
 
 def test_roots_are_not_members():
-    assert Source not in Source.members()
-    assert Transform not in Transform.members()
-    assert Sink not in Sink.members()
+    assert Source not in Source.members.values()
+    assert Transform not in Transform.members.values()
+    assert Sink not in Sink.members.values()
 
 
 def test_registries_are_separate():
-    assert FileSink not in Source.members()
-    assert FileSource not in Sink.members()
+    assert FileSink not in Source.members.values()
+    assert FileSource not in Sink.members.values()
 
 
 def test_type_inferred_from_class_name():
@@ -383,9 +388,9 @@ def test_explicit_type_not_overridden():
 
     try:
         assert WeirdNameSource.model_fields["type"].default == "custom"
-        assert WeirdNameSource in Source.members()
+        assert Source.members["custom"] is WeirdNameSource
     finally:
-        Source._members.remove(WeirdNameSource)
+        del Source.members["custom"]
 
 
 def test_source_dict_explicit_type():

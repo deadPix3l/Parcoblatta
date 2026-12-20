@@ -31,6 +31,8 @@ class ScalarModel(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def coerce_scalar(cls, v):
+        # unwrap `{<type>: value}` shorthand first (InferType), whatever the base order
+        v = getattr(cls, "unwrap", lambda v: v)(v)
         if isinstance(v, (Mapping, BaseModel)):
             return v
         field = cls.scalar_field()

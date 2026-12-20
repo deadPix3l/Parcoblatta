@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from typing import Literal
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class InferType(BaseModel):
@@ -14,7 +15,20 @@ class InferType(BaseModel):
 
     The suffix is the name of the nearest ancestor (below InferType) that ends the class name.
     Declaring `type` explicitly skips inference.
+
+    Shorthand:
+        `{<type>: payload}` is unwrapped to `payload` (`None` -> `{}`)
+            {"file": "a.py"}  ->  "a.py"
+            {"stdin": None}   ->  {}
     """
+
+    @model_validator(mode="before")
+    @classmethod
+    def unwrap(cls, v):
+        field = cls.model_fields.get("type")
+        if field and isinstance(v, Mapping) and list(v) == [field.default]:
+            return {} if v[field.default] is None else v[field.default]
+        return v
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
