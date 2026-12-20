@@ -12,7 +12,7 @@ from parcoblatta.flow.source import Source
 from parcoblatta.flow.context import Context
 from parcoblatta.flow.transform import Transform
 from parcoblatta.flow.sink import Sink
-from parcoblatta.flow.validators import FlowMeta
+from parcoblatta.flow.validators import InferDescriminatorMeta
 
 
 def _expand(union):

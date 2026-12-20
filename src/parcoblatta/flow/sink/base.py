@@ -2,10 +2,10 @@ from typing import Annotated, ClassVar
 from pathlib import Path
 from pydantic import BaseModel, BeforeValidator, Field
 
-from ..validators import ensure_list, build_union, ScalarCoercible, FlowMeta
+from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
 
 
-class Sink(BaseModel, metaclass=FlowMeta):
+class Sink(BaseModel, metaclass=InferDescriminatorMeta):
     pass
 
 

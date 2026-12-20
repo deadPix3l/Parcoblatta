@@ -28,10 +28,13 @@ class Rule(BaseModel):
         return self
 
 
-class Flow(BaseModel):
-    code: CodeInput
-    rules: Annotated[list[Rule], BeforeValidator(ensure_list)]
-
+class YamlModel(BaseModel):
     @classmethod
     def from_yaml(cls, file: Path | str) -> Self:
         return cls(**yaml.safe_load(Path(file).read_text()))
+
+
+class Flow(YamlModel):
+    code: CodeInput
+    rules: Annotated[list[Rule], BeforeValidator(ensure_list)]
+

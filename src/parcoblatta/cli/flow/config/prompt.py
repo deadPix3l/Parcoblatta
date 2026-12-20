@@ -24,7 +24,8 @@ class PromptTemplate(BaseModel):
             raise ValueError("must set exactly one of: ['text', 'file']")
         return self
 
-    def resolve_template(self) -> str:
+    @property
+    def template(self) -> str:
         if self.text is not None:
             return self.text
         return self.file.read_text(encoding="utf-8")

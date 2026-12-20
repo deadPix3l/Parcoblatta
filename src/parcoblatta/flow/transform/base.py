@@ -1,10 +1,10 @@
 from typing import Annotated, ClassVar, Literal
 from pydantic import BaseModel, BeforeValidator, Field
 
-from ..validators import ensure_list, build_union, ScalarCoercible, FlowMeta
+from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
 
 
-class Transform(BaseModel, metaclass=FlowMeta):
+class Transform(BaseModel, metaclass=InferDescriminatorMeta):
     pass
 
 
