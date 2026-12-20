@@ -1,15 +1,14 @@
 
-from .list import ensure_list
 from operator import attrgetter
 from itertools import chain
-from typing import Annotated, ClassVar, Literal, Union
-from pydantic import BaseModel, BeforeValidator, Field, model_validator
+from typing import Literal
+from pydantic import BaseModel
 
 
 def _type_from_name(name, bases):
     return next((
         name.removesuffix(b.__name__).lower()
-        for b in chain.from_iterable(map(attrgetter("__mro__"), bases)) 
+        for b in chain.from_iterable(map(attrgetter("__mro__"), bases))
         if name.endswith(b.__name__)),
         None
     )
@@ -20,7 +19,7 @@ class InferDescriminatorMeta(type(BaseModel)):
     Example:
         Class SomethingSource(Source):
             type: Literal["something"] = "something" # this is very redundant
-        
+
         Before the class if fully created, infer:
             type = 'SomethingSource'.removesuffix('Source').lower()
 

@@ -10,4 +10,4 @@ class FileSource(ScalarModel, Source):
 
 
 class TextSource(ScalarModel, Source):
-    content: AutoList[str] 
+    content: AutoList[str]

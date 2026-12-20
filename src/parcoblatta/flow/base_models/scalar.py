@@ -1,12 +1,12 @@
 from typing import ClassVar
 from pydantic import BaseModel, model_validator
 
-class ScalarModel(BaseModel):  
+class ScalarModel(BaseModel):
     """ Allows certain types to set a default field if provided a single value
 
     Example:
         Instead of `{file: {path: str}}` you can do `{file: str}` and path is implied
-    
+
     Select Which Value is implied:
         explicit (supercedes):
             _scalar_field = "path"
