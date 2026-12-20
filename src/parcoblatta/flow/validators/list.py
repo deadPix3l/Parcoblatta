@@ -1,14 +1,17 @@
 from collections.abc import Iterable, Mapping
-from typing import overload, Any
+from typing import (
+    overload,
+    Any,
+    Annotated,
+    TypeVar,
+)
+from pydantic import BeforeValidator
 
 @overload
 def ensure_list(value: None) -> list: ...
 
 @overload
 def ensure_list(value: str | bytes) -> list[str | bytes]: ...
-
-@overload
-def ensure_list[K, V](value: Mapping[K,V]) -> list[tuple[K,V]]: ...
 
 @overload
 def ensure_list[T](value: T | Iterable[T]) -> list[T]: ...
@@ -25,3 +28,6 @@ def ensure_list(value: Any) -> list:
         return list(value)
 
     return [value]
+
+_L = TypeVar("_L")
+AutoList = Annotated[list[_L], BeforeValidator(ensure_list)]

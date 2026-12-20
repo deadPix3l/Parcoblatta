@@ -1,4 +1,4 @@
-from .list import ensure_list
+from .list import ensure_list, AutoList
 from .infer import InferDescriminatorMeta
 from .coerce import ScalarCoercible
 from operator import attrgetter
@@ -22,18 +22,6 @@ def make_normalizer(scalar_fields: dict[str, str]):
         return v
     return normalize
 
-
-def make_union_normalizer(*types: type):
-    scalar_fields = {}
-    for t in types:
-        if issubclass(t, ScalarCoercible):
-            type_val = t.model_fields["type"].default
-            field = getattr(t, "_scalar_field", None) or next(
-                (f for f in t.model_fields if f != "type"), None
-            )
-            if field:
-                scalar_fields[type_val] = field
-    return make_normalizer(scalar_fields)
 
 
 def build_union(root: type):

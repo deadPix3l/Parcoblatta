@@ -1,4 +1,3 @@
-
 from .list import ensure_list
 from .infer import InferDescriminatorMeta
 from operator import attrgetter
@@ -6,7 +5,7 @@ from itertools import chain
 from typing import Annotated, ClassVar, Literal, Union
 from pydantic import BaseModel, BeforeValidator, Field, model_validator
 
-class ScalarCoercible(BaseModel):  
+class ScalarModel(BaseModel):  
     """ Allows certain types to set a default field if provided a single value
 
     Example:
@@ -25,7 +24,6 @@ class ScalarCoercible(BaseModel):
 
     """
     _scalar_field: ClassVar[str]
-    _scalar_types: ClassVar[tuple] = (str,)
 
     @model_validator(mode="before")
     @classmethod
@@ -33,6 +31,5 @@ class ScalarCoercible(BaseModel):
         field = getattr(cls, "_scalar_field", None) or next(
             (f for f in cls.model_fields if f != "type"), None
         )
-        if field and isinstance(v, cls._scalar_types):
-            return {field: v}
-        return v
+        return {field: v} if field else v
+

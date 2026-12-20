@@ -7,9 +7,14 @@ from ..validators import ensure_list, build_union, ScalarCoercible, InferDescrim
 from .base import Source
 
 class FileSource(ScalarCoercible, Source):
-    _scalar_types: ClassVar[tuple] = (str, Path)
-    path: Annotated[list[Path], BeforeValidator(ensure_list)] = Field(default_factory=list)
+    path: Annotated[
+            list[Path],
+            BeforeValidator(ensure_list)
+        ] = Field(default_factory=list)
 
 
 class TextSource(ScalarCoercible, Source):
-    content: Annotated[list[str], BeforeValidator(ensure_list)] = Field(default_factory=list)
+    content: Annotated[
+            list[str],
+            BeforeValidator(ensure_list)
+        ] = Field(default_factory=list)
