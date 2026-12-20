@@ -1,8 +1,6 @@
-from typing import Annotated, ClassVar, Literal
-from pydantic import BaseModel, BeforeValidator, Field
+from parcoblatta.flow.base_models import ScalarModel
+from .base import Transform
 
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
-
-class SubprocessTransform(ScalarCoercible, Transform):
+class SubprocessTransform(ScalarModel, Transform):
     command: str
 

@@ -1,6 +1,6 @@
 from .list import ensure_list, AutoList
 from .infer import InferDescriminatorMeta
-from .coerce import ScalarCoercible
+from parcoblatta.flow.base_models.scalar import ScalarModel
 from operator import attrgetter
 from itertools import chain
 from typing import Annotated, ClassVar, Literal, Union

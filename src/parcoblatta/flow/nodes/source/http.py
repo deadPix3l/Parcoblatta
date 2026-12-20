@@ -1,13 +1,13 @@
 
-from typing import Annotated, ClassVar, Literal
-from pathlib import Path
-from pydantic import BaseModel, BeforeValidator, Field
+from typing import Literal
+from pydantic import Field
 
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
+from parcoblatta.flow.base_models import ScalarModel
+from parcoblatta.flow.validators.list import AutoList
 from .base import Source
 
-class HttpSource(ScalarCoercible, Source):
-    url: str
+class HttpSource(ScalarModel, Source):
+    url: AutoList[str]
     method: Literal["GET", "POST"] = "GET"
     headers: dict[str, str] = Field(default_factory=dict)
 

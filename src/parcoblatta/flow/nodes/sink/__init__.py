@@ -1,7 +1,4 @@
-from .base import (
-    FileSink,
-    StdoutSink,
-    KafkaSink,
-    GitSink,
-    Sink,
-)
+from .base import *
+from .file import *
+from .git import *
+from .kafka import *

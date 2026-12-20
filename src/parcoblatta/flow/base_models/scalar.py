@@ -1,9 +1,5 @@
-from .list import ensure_list
-from .infer import InferDescriminatorMeta
-from operator import attrgetter
-from itertools import chain
-from typing import Annotated, ClassVar, Literal, Union
-from pydantic import BaseModel, BeforeValidator, Field, model_validator
+from typing import ClassVar
+from pydantic import BaseModel, model_validator
 
 class ScalarModel(BaseModel):  
     """ Allows certain types to set a default field if provided a single value

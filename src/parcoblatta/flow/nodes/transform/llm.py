@@ -1,10 +1,6 @@
+from parcoblatta.flow.base_models import ScalarModel
+from .base import Transform
 
-from typing import Annotated, ClassVar, Literal
-from pydantic import BaseModel, BeforeValidator, Field
-
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
-
-
-class LlmTransform(ScalarCoercible, Transform):
+class LlmTransform(ScalarModel, Transform):
     prompt: str = ""
     model: str = "gpt-4o"

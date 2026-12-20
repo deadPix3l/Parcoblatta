@@ -1,11 +1,7 @@
-from typing import Annotated, ClassVar, Literal
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel
 
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
-
+from parcoblatta.flow.validators.infer import InferDescriminatorMeta
 
 class Transform(BaseModel, metaclass=InferDescriminatorMeta):
     pass
 
-
-Transform = build_union(Transform)

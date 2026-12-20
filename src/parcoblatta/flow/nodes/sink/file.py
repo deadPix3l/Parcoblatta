@@ -1,10 +1,10 @@
-
-from typing import Annotated, ClassVar
 from pathlib import Path
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import Field
 
-from ..validators import AutoList, build_union, ScalarCoercible, InferDescriminatorMeta
+from parcoblatta.flow.base_models import ScalarModel
+from parcoblatta.flow.validators.list import AutoList
+from .base import Sink
 
-class FileSink(ScalarCoercible, Sink):
+class FileSink(ScalarModel, Sink):
     path: AutoList[Path] = Field(default_factory=list)
 

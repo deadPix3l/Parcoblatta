@@ -1,20 +1,13 @@
 
-from typing import Annotated, ClassVar, Literal
 from pathlib import Path
-from pydantic import BaseModel, BeforeValidator, Field
 
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
+from parcoblatta.flow.base_models import ScalarModel
+from parcoblatta.flow.validators.list import AutoList
 from .base import Source
 
-class FileSource(ScalarCoercible, Source):
-    path: Annotated[
-            list[Path],
-            BeforeValidator(ensure_list)
-        ] = Field(default_factory=list)
+class FileSource(ScalarModel, Source):
+    path: AutoList[Path]
 
 
-class TextSource(ScalarCoercible, Source):
-    content: Annotated[
-            list[str],
-            BeforeValidator(ensure_list)
-        ] = Field(default_factory=list)
+class TextSource(ScalarModel, Source):
+    content: AutoList[str] 

@@ -1,9 +1,5 @@
+from parcoblatta.flow.base_models import ScalarModel
+from .base import Transform
 
-from typing import Annotated, ClassVar, Literal
-from pydantic import BaseModel, BeforeValidator, Field
-
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
-
-
-class JqTransform(ScalarCoercible, Transform):
+class JqTransform(ScalarModel, Transform):
     filter: str

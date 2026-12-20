@@ -1,12 +1,9 @@
-from typing import Annotated, ClassVar
-from pathlib import Path
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import Field
 
-from ..validators import ensure_list, build_union, ScalarCoercible, InferDescriminatorMeta
+from parcoblatta.flow.validators.list import AutoList
+from .base import Sink
 
 class KafkaSink(Sink):
-    bootstrap_servers: Annotated[list[str], BeforeValidator(ensure_list)] = Field(
-        default_factory=lambda: ["kafka:9092"]
-    )
-    topic: str
+    bootstrap_servers: AutoList[str] = Field( default_factory=lambda: ["kafka:9092"])
+    topic: AutoList[str]
     client_id: str = "parcoblatta"
