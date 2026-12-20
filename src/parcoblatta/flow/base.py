@@ -5,7 +5,7 @@ from typing import Any, Iterable
 from pydantic import Field
 
 from parcoblatta.flow.base_models.yaml import YamlModel
-from parcoblatta.flow.validators import AutoList, build_union
+from parcoblatta.flow.validators import build_union_list
 # importing nodes registers every Source/Transform/Sink subclass
 from parcoblatta.flow.nodes import (
     Source,
@@ -13,11 +13,15 @@ from parcoblatta.flow.nodes import (
     Sink,
 )
 
+Sources = build_union_list(Source)
+Transforms = build_union_list(Transform)
+Sinks = build_union_list(Sink)
+
 class Flow(YamlModel):
-    source:     AutoList[build_union(Source)]
-    context:    AutoList[build_union(Source)]       = Field(default_factory=list)
-    transform:  AutoList[build_union(Transform)]    = Field(default_factory=list)
-    sink:       AutoList[build_union(Sink)]
+    source:     Sources
+    context:    Sources     = Field(default_factory=list)
+    transform:  Transforms  = Field(default_factory=list)
+    sink:       Sinks
 
     def _stream(self) -> Iterable[Any]:
         return chain.from_iterable(self.source)
