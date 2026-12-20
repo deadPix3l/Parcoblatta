@@ -5,13 +5,12 @@ import yaml
 from pydantic import ValidationError
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.source.base import (
+from parcoblatta.flow.nodes import (
+    Source, Transform, Sink,
     FileSource, TextSource, StdinSource,
-    GithubSource, GitSource, HttpSource, KafkaSource,
-)
-from parcoblatta.flow.sink.base import FileSink, StdoutSink, KafkaSink
-from parcoblatta.flow.transform.base import (
-    TreesitterTransform, LlmTransform, JqTransform, GrepTransform, SubprocessTransform,
+    GithubSource, HttpSource, KafkaSource,
+    FileSink, StdoutSink, KafkaSink, GitSink,
+    TreeSitterTransform, LlmTransform, JqTransform, GrepTransform, SubprocessTransform,
 )
 
 
@@ -52,13 +51,13 @@ def test_source_dict_multiple():
 def test_source_dict_scalar_github():
     f = parse("source:\n  github: owner/repo\nsink:\n  stdout:\n")
     assert isinstance(f.source[0], GithubSource)
-    assert f.source[0].repo == "owner/repo"
+    assert f.source[0].repo == ["owner/repo"]
 
 
 def test_source_dict_scalar_http():
     f = parse("source:\n  http: https://example.com\nsink:\n  stdout:\n")
     assert isinstance(f.source[0], HttpSource)
-    assert f.source[0].url == "https://example.com"
+    assert f.source[0].url == ["https://example.com"]
 
 
 def test_source_dict_scalar_text():
@@ -115,12 +114,12 @@ def test_textsource_direct_scalar():
 
 def test_githubsource_direct_scalar():
     s = GithubSource.model_validate("owner/repo")
-    assert s.repo == "owner/repo"
+    assert s.repo == ["owner/repo"]
 
 
 def test_httpsource_direct_scalar():
     s = HttpSource.model_validate("https://example.com")
-    assert s.url == "https://example.com"
+    assert s.url == ["https://example.com"]
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +149,7 @@ def test_sink_dict_scalar_file():
 def test_sink_dict_nested_kafka():
     f = parse("source:\n  stdin:\nsink:\n  kafka:\n    topic: out-topic\n")
     assert isinstance(f.sink[0], KafkaSink)
-    assert f.sink[0].topic == "out-topic"
+    assert f.sink[0].topic == ["out-topic"]
 
 
 def test_sink_list_scalar():
@@ -210,8 +209,7 @@ def test_http_source_defaults():
 
 def test_transform_dict_nested_treesitter():
     f = parse("source:\n  stdin:\ntransform:\n  treesitter:\n    language: python\n    query: '(function_definition) @f'\nsink:\n  stdout:\n")
-    assert isinstance(f.transform[0], TreesitterTransform)
-    assert f.transform[0].language == "python"
+    assert isinstance(f.transform[0], TreeSitterTransform)
     assert f.transform[0].query == ["(function_definition) @f"]
 
 
@@ -225,7 +223,7 @@ def test_transform_dict_nested_llm():
 def test_transform_dict_multiple():
     f = parse("source:\n  stdin:\ntransform:\n  treesitter:\n    query: '() @x'\n  llm:\n    prompt: review\nsink:\n  stdout:\n")
     assert len(f.transform) == 2
-    assert isinstance(f.transform[0], TreesitterTransform)
+    assert isinstance(f.transform[0], TreeSitterTransform)
     assert isinstance(f.transform[1], LlmTransform)
 
 
@@ -235,12 +233,12 @@ def test_transform_dict_multiple():
 
 def test_transform_list_nested():
     f = parse("source:\n  stdin:\ntransform:\n  - treesitter:\n      query: '() @x'\nsink:\n  stdout:\n")
-    assert isinstance(f.transform[0], TreesitterTransform)
+    assert isinstance(f.transform[0], TreeSitterTransform)
 
 
 def test_transform_list_multiple():
     f = parse("source:\n  stdin:\ntransform:\n  - treesitter:\n      query: '() @x'\n  - llm:\n      prompt: review\nsink:\n  stdout:\n")
-    assert isinstance(f.transform[0], TreesitterTransform)
+    assert isinstance(f.transform[0], TreeSitterTransform)
     assert isinstance(f.transform[1], LlmTransform)
 
 
@@ -295,9 +293,9 @@ def test_subprocesstransform_direct_scalar():
 # transform — defaults
 # ---------------------------------------------------------------------------
 
-def test_treesitter_default_language():
-    t = TreesitterTransform.model_validate({"query": "() @x"})
-    assert t.language == "python"
+def test_treesitter_query_auto_list():
+    t = TreeSitterTransform.model_validate({"query": "() @x"})
+    assert t.query == ["() @x"]
 
 
 def test_llm_default_model():
@@ -323,10 +321,15 @@ def test_transform_unknown_type_raises():
 # flow — empty lists are ok
 # ---------------------------------------------------------------------------
 
-def test_flow_empty_source_and_sink():
-    f = Flow.model_validate({})
-    assert f.source == []
-    assert f.sink == []
+def test_flow_requires_source_and_sink():
+    with pytest.raises(ValidationError):
+        Flow.model_validate({})
+
+
+def test_flow_optional_context_and_transform_default_empty():
+    f = parse("source:\n  stdin:\nsink:\n  stdout:\n")
+    assert f.context == []
+    assert f.transform == []
 
 
 # ---------------------------------------------------------------------------
@@ -339,3 +342,64 @@ def test_flow_from_yaml(tmp_path):
     f = Flow.from_yaml(p)
     assert isinstance(f.source[0], FileSource)
     assert isinstance(f.sink[0], StdoutSink)
+
+
+# ---------------------------------------------------------------------------
+# registry / type inference
+# ---------------------------------------------------------------------------
+
+def test_registry_members():
+    assert set(Source.members()) == {
+        StdinSource, FileSource, TextSource, GithubSource, HttpSource, KafkaSource,
+    }
+    assert set(Transform.members()) == {
+        GrepTransform, JqTransform, LlmTransform, SubprocessTransform, TreeSitterTransform,
+    }
+    assert set(Sink.members()) == {StdoutSink, FileSink, GitSink, KafkaSink}
+
+
+def test_roots_are_not_members():
+    assert Source not in Source.members()
+    assert Transform not in Transform.members()
+    assert Sink not in Sink.members()
+
+
+def test_registries_are_separate():
+    assert FileSink not in Source.members()
+    assert FileSource not in Sink.members()
+
+
+def test_type_inferred_from_class_name():
+    assert FileSource.model_fields["type"].default == "file"
+    assert TreeSitterTransform.model_fields["type"].default == "treesitter"
+    assert StdoutSink.model_fields["type"].default == "stdout"
+
+
+def test_explicit_type_not_overridden():
+    from typing import Literal
+
+    class WeirdNameSource(Source):
+        type: Literal["custom"] = "custom"
+
+    try:
+        assert WeirdNameSource.model_fields["type"].default == "custom"
+        assert WeirdNameSource in Source.members()
+    finally:
+        Source._members.remove(WeirdNameSource)
+
+
+def test_source_dict_explicit_type():
+    f = parse("source:\n  - type: file\n    path: a.py\nsink:\n  stdout:\n")
+    assert f.source == [FileSource(path=[Path("a.py")])]
+
+
+def test_transform_nested_grep_ignores_extra():
+    f = parse("source:\n  stdin:\ntransform:\n  - grep:\n      pattern: secret\n      mode: any\nsink:\n  stdout:\n")
+    assert f.transform == [GrepTransform(pattern="secret")]
+
+
+def test_flows_1_0_examples_parse():
+    examples = sorted(Path(__file__).parent.parent.joinpath("examples/flows_1.0").glob("*.yml"))
+    assert examples
+    for p in examples:
+        Flow.from_yaml(p)

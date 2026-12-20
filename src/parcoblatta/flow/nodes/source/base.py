@@ -1,8 +1,6 @@
-from pydantic import BaseModel
+from parcoblatta.flow.base_models import InferType, Registry
 
-from parcoblatta.flow.validators.infer import InferDescriminatorMeta
-
-class Source(BaseModel, metaclass=InferDescriminatorMeta):
+class Source(InferType, Registry):
     pass
 
 class StdinSource(Source):

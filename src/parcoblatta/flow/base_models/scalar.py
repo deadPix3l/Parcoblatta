@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from typing import ClassVar
 from pydantic import BaseModel, model_validator
 
@@ -21,11 +22,17 @@ class ScalarModel(BaseModel):
     """
     _scalar_field: ClassVar[str]
 
+    @classmethod
+    def scalar_field(cls) -> str | None:
+        return getattr(cls, "_scalar_field", None) or next(
+            (f for f in cls.model_fields if f != "type"), None
+        )
+
     @model_validator(mode="before")
     @classmethod
     def coerce_scalar(cls, v):
-        field = getattr(cls, "_scalar_field", None) or next(
-            (f for f in cls.model_fields if f != "type"), None
-        )
+        if isinstance(v, (Mapping, BaseModel)):
+            return v
+        field = cls.scalar_field()
         return {field: v} if field else v
 

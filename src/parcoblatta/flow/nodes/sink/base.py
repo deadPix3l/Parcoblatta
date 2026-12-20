@@ -1,8 +1,6 @@
-from pydantic import BaseModel
+from parcoblatta.flow.base_models import InferType, Registry
 
-from parcoblatta.flow.validators.infer import InferDescriminatorMeta
-
-class Sink(BaseModel, metaclass=InferDescriminatorMeta):
+class Sink(InferType, Registry):
     pass
 
 class StdoutSink(Sink):

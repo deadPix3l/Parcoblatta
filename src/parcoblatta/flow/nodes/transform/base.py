@@ -1,7 +1,5 @@
-from pydantic import BaseModel
+from parcoblatta.flow.base_models import InferType, Registry
 
-from parcoblatta.flow.validators.infer import InferDescriminatorMeta
-
-class Transform(BaseModel, metaclass=InferDescriminatorMeta):
+class Transform(InferType, Registry):
     pass
 
