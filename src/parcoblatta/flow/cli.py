@@ -31,9 +31,8 @@ def flow(
     if dry_run:
         from sys import exit
         from rich import print
-        from pathlib import Path
 
-        print("------- [dry-run]: {config!s} ---------")
+        print(f"------- [dry-run]: {config!s} ---------")
         try:
             print(Flow.from_yaml(config))
             exit(0)
@@ -41,5 +40,7 @@ def flow(
             print(e)
             exit(1)
 
-    raise NotImplementedError("flow: live run not available yet!")
+    #raise NotImplementedError("flow: live run not available yet!")
+    f = Flow.from_yaml(config)
+    f.run()
 
