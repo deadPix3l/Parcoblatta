@@ -40,7 +40,6 @@ def flow(
             print(e)
             exit(1)
 
-    #raise NotImplementedError("flow: live run not available yet!")
     f = Flow.from_yaml(config)
     f.run()
 
