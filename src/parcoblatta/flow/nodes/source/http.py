@@ -1,4 +1,4 @@
-
+import logging
 from typing import Literal
 from pydantic import Field, ConfigDict
 
@@ -9,15 +9,26 @@ from .base import Source
 
 import httpx
 
+logger = logging.getLogger(__name__)
+
 class HttpSource(ScalarModel, Source):
     model_config = ConfigDict(extra='allow')
 
     url: AutoList[str]
     method: Literal["GET", "POST"] = "GET"
+    skip_error: bool = True
+    """ never raises: failed requests (connection, DNS, timeout, bad URL) are logged and dropped; 4xx/5xx responses are logged and dropped, or passed on with `skip_error: false` """
 
     def read(self):
         for url in self.url:
-            response = httpx.request(self.method, url, **self.model_extra)
+            try:
+                response = httpx.request(self.method, url, **self.model_extra)
+            except (httpx.HTTPError, httpx.InvalidURL) as e:
+                logger.warning("[%s] %s failed: %s", self.method, url, e)
+                continue
+            if response.is_error and self.skip_error:
+                logger.warning("[%s] %s returned %s", self.method, url, response.status_code)
+                continue
             response_dict = {
                 "status_code": response.status_code,
                 "url": str(response.url),
