@@ -2,6 +2,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from parcoblatta.flow.base_models import ScalarModel
+from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.list import AutoList
 from .base import Source
 from .file import FileSource
@@ -22,4 +23,4 @@ class GithubSource(ScalarModel, Source):
                     check=True,
                 )
                 for record in FileSource(path=tmp, binary=self.binary).read():
-                    yield {**record, "repo": repo, "file": record["file"].relative_to(tmp)}
+                    yield Record(record.content, {"repo": repo, "file": record.meta["file"].relative_to(tmp)})
