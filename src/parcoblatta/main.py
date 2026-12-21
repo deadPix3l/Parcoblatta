@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import typer
 
 from parcoblatta.flow.cli import app as flow_app
@@ -21,6 +23,7 @@ def cli() -> None:
 
 def main() -> None:
     """Run the Typer CLI adapter."""
+    logging.basicConfig(level=logging.INFO)
     app()
 
 
