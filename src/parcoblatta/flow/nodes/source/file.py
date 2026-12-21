@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 def matches(path: Path) -> list[Path]:
     """ file -> [file]; dir -> `dir/**/*`; glob -> matching files; wildcards skip hidden files and dirs """
     pattern = path / "**" / "*" if path.is_dir() else path
-    found = sorted(Path(p) for p in glob(str(pattern), recursive=True) if p.is_file())
+    found = sorted(p for p in map(Path, glob(str(pattern), recursive=True)) if p.is_file())
     if not found:
         raise FileNotFoundError(f"no files found for {str(path)!r}")
     return found
