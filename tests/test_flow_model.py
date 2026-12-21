@@ -11,6 +11,7 @@ from parcoblatta.flow.nodes import (
     GithubSource, HttpSource, KafkaSource,
     FileSink, StdoutSink, KafkaSink, GitSink,
     TreeSitterTransform, LlmTransform, JqTransform, GrepTransform, SubprocessTransform,
+    BatchTransform, WindowTransform, LinesTransform,
 )
 
 
@@ -354,6 +355,7 @@ def test_registry_members():
     }
     assert set(Transform.members.values()) == {
         GrepTransform, JqTransform, LlmTransform, SubprocessTransform, TreeSitterTransform,
+        BatchTransform, WindowTransform, LinesTransform,
     }
     assert set(Sink.members.values()) == {StdoutSink, FileSink, GitSink, KafkaSink}
 
@@ -398,9 +400,9 @@ def test_source_dict_explicit_type():
     assert f.source == [FileSource(path=[Path("a.py")])]
 
 
-def test_transform_nested_grep_ignores_extra():
-    f = parse("source:\n  stdin:\ntransform:\n  - grep:\n      pattern: secret\n      mode: any\nsink:\n  stdout:\n")
-    assert f.transform == [GrepTransform(pattern="secret")]
+def test_unknown_keys_rejected():
+    with pytest.raises(ValidationError, match="mode"):
+        parse("source:\n  stdin:\ntransform:\n  - grep:\n      pattern: secret\n      mode: any\nsink:\n  stdout:\n")
 
 
 def test_flows_1_0_examples_parse():
