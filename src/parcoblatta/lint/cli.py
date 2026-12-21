@@ -5,8 +5,8 @@ from typing import Annotated
 
 import typer
 
-from parcoblatta.cli.lint.config import load_lint_config
-from parcoblatta.cli.lint.lint import lint as run_lint
+from .config import load_lint_config
+from .lint import lint as run_lint
 
 app = typer.Typer()
 

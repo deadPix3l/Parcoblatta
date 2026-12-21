@@ -3,7 +3,7 @@ from pathlib import Path
 from sys import stderr
 
 from parcoblatta import QUERIES_PATH
-from parcoblatta.cli.lint.violation import Violation
+from .violation import Violation
 from parcoblatta.scanner.input.code import CodeInput
 from parcoblatta.scanner.query.treesitter import TreesitterQuery
 from parcoblatta.scanner.scanner import match_events
