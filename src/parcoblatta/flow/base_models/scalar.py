@@ -13,7 +13,8 @@ class ScalarModel(BaseModel):
             _scalar_field = "path"
 
         implicit:
-            first value defined in body (other than 'type' descriminator)
+            first field defined in this class's own body (other than 'type' descriminator);
+            inherited fields (e.g. `Sink.meta`) are never implied
             # relies on python 3.7+ guaranteed dict key ordering
 
     Limitations:
@@ -24,8 +25,9 @@ class ScalarModel(BaseModel):
 
     @classmethod
     def scalar_field(cls) -> str | None:
+        own = cls.__dict__.get("__annotations__", {})
         return getattr(cls, "_scalar_field", None) or next(
-            (f for f in cls.model_fields if f != "type"), None
+            (f for f in own if f in cls.model_fields and f != "type"), None
         )
 
     @model_validator(mode="before")
