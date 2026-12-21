@@ -1,0 +1,13 @@
+source:
+  - type: file
+    path: src/**/*.py
+
+transform:
+  - treesitter:
+      query: |
+        (function_definition
+          name: (identifier) @name
+        ) @function
+
+sink:
+  - stdout:
