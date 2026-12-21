@@ -11,3 +11,4 @@ transform:
 
 sink:
   - stdout:
+  - file: pytree.jsonl

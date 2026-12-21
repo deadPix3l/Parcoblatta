@@ -1,0 +1,10 @@
+source:
+  file: src/parcoblatta/lint/**/*.py
+
+transform:
+  batch: 3
+
+sink:
+  file:
+    - out_lines.json
+    - another_file.aaa
