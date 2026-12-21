@@ -1,7 +1,17 @@
-from parcoblatta.flow.base_models import InferType, Registry
+from collections.abc import Iterator
 
-class Source(InferType, Registry):
-    pass
+from pydantic import ConfigDict
+
+from parcoblatta.flow.base_models import InferType, Registry
+from abc import ABC, abstractmethod
+
+class Source(InferType, Registry, ABC):
+    model_config = ConfigDict(extra="forbid")
+
+    @abstractmethod
+    def read(self) -> Iterator:
+        """ yield records; not `__iter__`, which BaseModel uses for its fields """
+        raise NotImplementedError(f"{type(self).__name__} can't be read yet")
 
 class StdinSource(Source):
     pass

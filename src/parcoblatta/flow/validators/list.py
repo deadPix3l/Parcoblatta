@@ -5,7 +5,7 @@ from typing import (
     Annotated,
     TypeVar,
 )
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, Field
 
 @overload
 def ensure_list(value: None) -> list: ...
@@ -31,3 +31,4 @@ def ensure_list(value: Any) -> list:
 
 _L = TypeVar("_L")
 AutoList = Annotated[list[_L], BeforeValidator(ensure_list)]
+EmptyAutoList = Annotated[AutoList, Field(default_factory=list)]

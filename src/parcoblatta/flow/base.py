@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import ExitStack
 from itertools import chain
 from typing import Any, Iterable
 from pydantic import Field
@@ -24,20 +25,17 @@ class Flow(YamlModel):
     sink:       Sinks
 
     def _stream(self) -> Iterable[Any]:
-        return chain.from_iterable(self.source)
+        return chain.from_iterable(s.read() for s in self.source)
 
-    def run(self) -> None: ...
+    def run(self) -> None:
+        """ pull one record at a time: source -> each transform -> every sink """
+        records = self._stream()
+        for t in self.transform:
+            records = t.stream(records)
+        with ExitStack() as stack:
+            sinks = [stack.enter_context(s) for s in self.sink]
+            for record in records:
+                for s in sinks:
+                    s.write(record)
     def distribute(self) -> None: ...
 
-
-if __name__ == "__main__":
-    from rich import print
-    from pathlib import Path
-
-    examples = list(Path("examples/flows_1.0").rglob("*.yml"))
-    for i in examples:
-        try:
-            print(f"----------- {i!s} ----------")
-            print(Flow.from_yaml(i))
-        except Exception as e:
-            print(e)

@@ -10,6 +10,7 @@ from parcoblatta.cli.flow.config import load_flow_config, load_flow_settings
 from parcoblatta.cli.flow.output import write_output
 from parcoblatta.scanner.scanner import match_events
 
+import typer
 logger = logging.getLogger(__name__)
 app = typer.Typer()
 
