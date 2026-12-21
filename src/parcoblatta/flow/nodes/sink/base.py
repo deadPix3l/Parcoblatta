@@ -10,6 +10,9 @@ class Sink(InferType, Registry, ABC):
     model_config = ConfigDict(extra="forbid")
     """ `with sink: sink.write(record)`; override __enter__/__exit__ to open and close resources """
 
+    meta: bool = False
+    """ write `{**meta, "content": content}` instead of just the content """
+
     def __enter__(self):
         return self
 
