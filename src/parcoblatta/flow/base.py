@@ -36,6 +36,7 @@ class Flow(YamlModel):
             sinks = [stack.enter_context(s) for s in self.sink]
             for record in records:
                 for s in sinks:
-                    s.write(record)
+                    s.write({**record.meta, "content": record.content} if s.meta else record.content)
+
     def distribute(self) -> None: ...
 
