@@ -2,6 +2,7 @@ import json
 
 from pydantic import ConfigDict
 
+from parcoblatta.utils.decorators import json_or_string
 from parcoblatta.flow.base_models import InferType, Registry
 from abc import ABC, abstractmethod
 
@@ -21,6 +22,7 @@ class Sink(InferType, Registry, ABC):
 
 class StdoutSink(Sink):
 
-    def write(self, record) -> None:
-        print(record if isinstance(record, str) else json.dumps(record, default=str))
+    @json_or_string
+    def write(self, record: str) -> None:
+        print(record)
 
