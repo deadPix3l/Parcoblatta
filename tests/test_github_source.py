@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from parcoblatta.flow.nodes import GithubSource
+from parcoblatta.flow.record import Record
 
 
 @pytest.fixture
@@ -29,19 +30,19 @@ def host(tmp_path):
 def test_clones_and_reads_every_file(host):
     records = list(GithubSource(repo="owner/repo", host=host).read())
     assert records == [
-        {"file": Path("README.md"), "content": "readme", "repo": "owner/repo"},
-        {"file": Path("src/a.py"), "content": "print(1)", "repo": "owner/repo"},
+        Record("readme", {"repo": "owner/repo", "file": Path("README.md")}),
+        Record("print(1)", {"repo": "owner/repo", "file": Path("src/a.py")}),
     ]
 
 
 def test_binary_option_passed_through(host):
     records = list(GithubSource(repo="owner/repo", host=host, binary=True).read())
-    assert {"file": Path("logo.png"), "content": b"\x89PNG", "repo": "owner/repo"} in records
+    assert Record(b"\x89PNG", {"repo": "owner/repo", "file": Path("logo.png")}) in records
 
 
 def test_branch(host):
     records = GithubSource(repo="owner/repo", branch="other", host=host).read()
-    assert Path("other.txt") in [r["file"] for r in records]
+    assert Path("other.txt") in [r.meta["file"] for r in records]
 
 
 def test_temp_dir_removed_after_reading(host, monkeypatch):
@@ -55,3 +56,18 @@ def test_temp_dir_removed_after_reading(host, monkeypatch):
 def test_missing_repo_fails_loudly(host):
     with pytest.raises(subprocess.CalledProcessError):
         list(GithubSource(repo="owner/nope", host=host).read())
+
+
+def test_path_glob(host):
+    records = list(GithubSource(repo="owner/repo", host=host, path="**/*.py").read())
+    assert records == [Record("print(1)", {"repo": "owner/repo", "file": Path("src/a.py")})]
+
+
+def test_path_dir_and_file(host):
+    records = GithubSource(repo="owner/repo", host=host, path=["src", "README.md"]).read()
+    assert [r.meta["file"] for r in records] == [Path("src/a.py"), Path("README.md")]
+
+
+def test_path_no_match_fails_loudly(host):
+    with pytest.raises(FileNotFoundError):
+        list(GithubSource(repo="owner/repo", host=host, path="*.rs").read())

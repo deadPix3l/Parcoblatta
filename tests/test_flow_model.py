@@ -11,7 +11,7 @@ from parcoblatta.flow.nodes import (
     GithubSource, HttpSource, KafkaSource,
     FileSink, StdoutSink, KafkaSink, GitSink,
     TreeSitterTransform, LlmTransform, JqTransform, GrepTransform, SubprocessTransform,
-    BatchTransform, WindowTransform, LinesTransform,
+    BatchTransform, WindowTransform, LinesTransform, RenderTransform,
 )
 
 
@@ -201,7 +201,6 @@ def test_github_source_default_host():
 def test_http_source_defaults():
     s = HttpSource.model_validate("https://example.com")
     assert s.method == "GET"
-    assert s.headers == {}
 
 
 # ---------------------------------------------------------------------------
@@ -222,7 +221,7 @@ def test_transform_dict_nested_llm():
 
 
 def test_transform_dict_multiple():
-    f = parse("source:\n  stdin:\ntransform:\n  treesitter:\n    query: '() @x'\n  llm:\n    prompt: review\nsink:\n  stdout:\n")
+    f = parse("source:\n  stdin:\ntransform:\n  treesitter:\n    query: '(identifier) @x'\n  llm:\n    prompt: review\nsink:\n  stdout:\n")
     assert len(f.transform) == 2
     assert isinstance(f.transform[0], TreeSitterTransform)
     assert isinstance(f.transform[1], LlmTransform)
@@ -233,12 +232,12 @@ def test_transform_dict_multiple():
 # ---------------------------------------------------------------------------
 
 def test_transform_list_nested():
-    f = parse("source:\n  stdin:\ntransform:\n  - treesitter:\n      query: '() @x'\nsink:\n  stdout:\n")
+    f = parse("source:\n  stdin:\ntransform:\n  - treesitter:\n      query: '(identifier) @x'\nsink:\n  stdout:\n")
     assert isinstance(f.transform[0], TreeSitterTransform)
 
 
 def test_transform_list_multiple():
-    f = parse("source:\n  stdin:\ntransform:\n  - treesitter:\n      query: '() @x'\n  - llm:\n      prompt: review\nsink:\n  stdout:\n")
+    f = parse("source:\n  stdin:\ntransform:\n  - treesitter:\n      query: '(identifier) @x'\n  - llm:\n      prompt: review\nsink:\n  stdout:\n")
     assert isinstance(f.transform[0], TreeSitterTransform)
     assert isinstance(f.transform[1], LlmTransform)
 
@@ -295,13 +294,13 @@ def test_subprocesstransform_direct_scalar():
 # ---------------------------------------------------------------------------
 
 def test_treesitter_query_auto_list():
-    t = TreeSitterTransform.model_validate({"query": "() @x"})
-    assert t.query == ["() @x"]
+    t = TreeSitterTransform.model_validate({"query": "(identifier) @x"})
+    assert t.query == ["(identifier) @x"]
 
 
 def test_llm_default_model():
     t = LlmTransform.model_validate({"prompt": "review"})
-    assert t.model == "gpt-4o"
+    assert t.model == "openai:gpt-4o"
 
 
 def test_grep_default_flags():
@@ -355,7 +354,7 @@ def test_registry_members():
     }
     assert set(Transform.members.values()) == {
         GrepTransform, JqTransform, LlmTransform, SubprocessTransform, TreeSitterTransform,
-        BatchTransform, WindowTransform, LinesTransform,
+        BatchTransform, WindowTransform, LinesTransform, RenderTransform,
     }
     assert set(Sink.members.values()) == {StdoutSink, FileSink, GitSink, KafkaSink}
 

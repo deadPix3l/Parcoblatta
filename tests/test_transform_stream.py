@@ -5,10 +5,19 @@ from pydantic import ValidationError
 
 from parcoblatta.flow.base import Flow
 from parcoblatta.flow.nodes import BatchTransform, LinesTransform, WindowTransform
+from parcoblatta.flow.record import Record
+
+
+def records(items):
+    return (Record(x, {"i": i}) for i, x in enumerate(items))
+
+
+def contents(stream):
+    return [r.content for r in stream]
 
 
 def test_batch():
-    assert list(BatchTransform(size=2).stream("abcde")) == [["a", "b"], ["c", "d"], ["e"]]
+    assert contents(BatchTransform(size=2).stream(records("abcde"))) == [["a", "b"], ["c", "d"], ["e"]]
 
 
 def test_batch_empty_stream():
@@ -16,24 +25,35 @@ def test_batch_empty_stream():
 
 
 def test_window_step_1():
-    assert list(WindowTransform(size=3).stream("abcde")) == [list("abc"), list("bcd"), list("cde")]
+    assert contents(WindowTransform(size=3).stream(records("abcde"))) == [list("abc"), list("bcd"), list("cde")]
 
 
 def test_window_step_2():
-    assert list(WindowTransform(size=2, step=2).stream("abcde")) == [list("ab"), list("cd")]
+    assert contents(WindowTransform(size=2, step=2).stream(records("abcde"))) == [list("ab"), list("cd")]
 
 
 def test_window_step_larger_than_size():
-    assert list(WindowTransform(size=2, step=3).stream("abcdefgh")) == [list("ab"), list("de"), list("gh")]
+    assert contents(WindowTransform(size=2, step=3).stream(records("abcdefgh"))) == [list("ab"), list("de"), list("gh")]
 
 
 def test_window_shorter_than_size_emits_nothing():
-    assert list(WindowTransform(size=5).stream("abc")) == []
+    assert contents(WindowTransform(size=5).stream(records("abc"))) == []
 
 
 def test_lazy_on_infinite_stream():
-    assert next(BatchTransform(size=3).stream(count())) == [0, 1, 2]
-    assert next(WindowTransform(size=3).stream(count())) == [0, 1, 2]
+    assert next(BatchTransform(size=3).stream(records(count()))).content == [0, 1, 2]
+    assert next(WindowTransform(size=3).stream(records(count()))).content == [0, 1, 2]
+
+
+def test_batch_keeps_each_items_meta():
+    assert list(BatchTransform(size=2).stream(records("abc"))) == [
+        Record(["a", "b"], {"items": [{"i": 0}, {"i": 1}]}),
+        Record(["c"], {"items": [{"i": 2}]}),
+    ]
+
+
+def test_window_keeps_each_items_meta():
+    assert next(WindowTransform(size=2).stream(records("abc"))).meta == {"items": [{"i": 0}, {"i": 1}]}
 
 
 @pytest.mark.parametrize("bad", [{"size": 0}, {"size": 2, "step": 0}])
@@ -67,7 +87,11 @@ def test_lines_empty():
 
 
 def test_lines_through_stream():
-    assert list(LinesTransform(n=2).stream(["a\nb\nc", "d"])) == ["a\nb", "c", "d"]
+    assert list(LinesTransform(n=2).stream(records(["a\nb\nc", "d"]))) == [
+        Record("a\nb", {"i": 0}),
+        Record("c", {"i": 0}),
+        Record("d", {"i": 1}),
+    ]
 
 
 def test_lines_rejects_zero():

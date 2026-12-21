@@ -2,6 +2,7 @@ import pytest
 
 from parcoblatta.flow.base import Flow
 from parcoblatta.flow.nodes import StdoutSink, TextSource
+from parcoblatta.flow.record import Record
 
 
 def run(yaml):
@@ -29,7 +30,7 @@ def test_one_record_at_a_time(monkeypatch):
     def read(self):
         for x in self.content:
             log.append(f"read {x}")
-            yield x
+            yield Record(x)
 
     monkeypatch.setattr(TextSource, "read", read)
     monkeypatch.setattr(StdoutSink, "write", lambda self, r: log.append(f"write {r}"))

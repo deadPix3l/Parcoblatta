@@ -5,6 +5,7 @@ import pytest
 from parcoblatta.flow.base import Flow
 from parcoblatta.flow.nodes import FileSource
 from parcoblatta.flow.nodes.source.file import expand
+from parcoblatta.flow.record import Record
 
 
 @pytest.fixture
@@ -65,33 +66,38 @@ def read(yaml):
 
 def test_read_yields_file_and_content(tree):
     assert read("source: {file: pkg/}\nsink: {stdout: }") == [
-        {"file": Path("pkg/c.py"), "content": "pkg/c.py"},
-        {"file": Path("pkg/deep/d.py"), "content": "pkg/deep/d.py"},
+        Record("pkg/c.py", {"file": Path("pkg/c.py")}),
+        Record("pkg/deep/d.py", {"file": Path("pkg/deep/d.py")}),
     ]
 
 
 def test_read_is_lazy(tree):
     records = FileSource(path=["a.py", "b.txt"]).read()
     (tree / "b.txt").write_text("changed")
-    assert [r["content"] for r in records] == ["a.py", "changed"]
+    assert [r.content for r in records] == ["a.py", "changed"]
 
 
 def test_binary_skipped_by_default(tree, caplog):
     (tree / "blob.bin").write_bytes(b"\xff\xfe\x00")
     with caplog.at_level("DEBUG"):
         records = list(FileSource(path=["a.py", "blob.bin"]).read())
-    assert [r["file"] for r in records] == [Path("a.py")]
+    assert [r.meta["file"] for r in records] == [Path("a.py")]
     assert "skipping binary file blob.bin" in caplog.text
 
 
 def test_binary_included_as_bytes(tree):
     (tree / "blob.bin").write_bytes(b"\xff\xfe\x00")
     records = list(FileSource(path=["a.py", "blob.bin"], binary=True).read())
-    assert [r["content"] for r in records] == ["a.py", b"\xff\xfe\x00"]
+    assert [r.content for r in records] == ["a.py", b"\xff\xfe\x00"]
 
 
 def test_run_file_to_stdout(tree, capsys):
     Flow.model_validate_yaml("source: {file: '**/*.py'}\nsink: {stdout: }").run()
+    assert capsys.readouterr().out.splitlines() == ["a.py", "pkg/c.py", "pkg/deep/d.py"]
+
+
+def test_run_file_to_stdout_with_meta(tree, capsys):
+    Flow.model_validate_yaml("source: {file: '**/*.py'}\nsink: {stdout: {meta: true}}").run()
     out = capsys.readouterr().out.splitlines()
     assert out[0] == '{"file": "a.py", "content": "a.py"}'
     assert len(out) == 3
