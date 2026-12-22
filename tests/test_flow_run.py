@@ -19,6 +19,11 @@ def test_transforms_apply_in_order(capsys):
     assert capsys.readouterr().out == '["a", "b"]\n["c", "d"]\n["e"]\n'
 
 
+def test_batch_without_size(capsys):
+    run("source: {text: [a, b, c]}\ntransform:\n  - batch:\nsink: {stdout: }\n")
+    assert capsys.readouterr().out == '["a", "b", "c"]\n'
+
+
 def test_every_sink_gets_every_record(capsys):
     run("source: {text: [x, y]}\nsink:\n  - stdout:\n  - stdout:\n")
     assert capsys.readouterr().out == "x\nx\ny\ny\n"

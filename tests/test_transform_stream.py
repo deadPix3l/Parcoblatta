@@ -24,6 +24,16 @@ def test_batch_empty_stream():
     assert list(BatchTransform(size=2).stream([])) == []
 
 
+def test_batch_without_size_collects_everything():
+    assert list(BatchTransform().stream(records("abc"))) == [
+        Record(["a", "b", "c"], {"items": [{"i": 0}, {"i": 1}, {"i": 2}]}),
+    ]
+
+
+def test_batch_without_size_empty_stream():
+    assert list(BatchTransform().stream([])) == []
+
+
 def test_window_step_1():
     assert contents(WindowTransform(size=3).stream(records("abcde"))) == [list("abc"), list("bcd"), list("cde")]
 
