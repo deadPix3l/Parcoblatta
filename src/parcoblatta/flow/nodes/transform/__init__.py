@@ -6,4 +6,5 @@ from .lines import *
 from .render import *
 from .llm import *
 from .subprocess import *
+from .treesitter import *
 from .window import *
