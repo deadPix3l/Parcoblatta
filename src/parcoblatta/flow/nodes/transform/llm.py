@@ -1,3 +1,4 @@
+import logging
 from dataclasses import replace
 from functools import cached_property
 
@@ -7,6 +8,8 @@ from pydantic_ai import Agent
 
 from parcoblatta.flow.base_models import ScalarModel
 from .base import Transform
+
+logger = logging.getLogger(__name__)
 
 
 class LlmTransform(ScalarModel, Transform):
@@ -45,4 +48,7 @@ class LlmTransform(ScalarModel, Transform):
                 self._template.render(content=record.content, meta=record.meta)
                 if self._template else str(record.content)
             )
-            yield replace(record, content=self._agent.run_sync(prompt).output)
+            logger.debug("sending %d chars to %s", len(prompt), self.model)
+            output = self._agent.run_sync(prompt).output
+            logger.debug("%s replied with %d chars", self.model, len(output))
+            yield replace(record, content=output)
