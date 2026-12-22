@@ -1,8 +1,0 @@
-code:
-  file: src/parcoblatta
-
-rules:
-  query:
-    file: functions.scm
-  output:
-    topic: parcoblatta.matches

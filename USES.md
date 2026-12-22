@@ -34,9 +34,9 @@ Use another structural query to verify the shape of the result.
 
 The model can still be wrong. Fine. Make it wrong in a small box, then check the box.
 
-## Linting and structural policy checks
+## Structural policy checks
 
-Parcoblatta includes a small Tree-sitter-query-based linter, but the same shape works for project-specific rules:
+The same shape works for project-specific rules:
 
 - no bare `except`
 - no mutable defaults
