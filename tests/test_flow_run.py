@@ -48,6 +48,3 @@ def test_sinks_closed_even_on_error(monkeypatch):
     assert events == ["open", "close"]
 
 
-def test_unimplemented_source_says_so():
-    with pytest.raises(NotImplementedError, match="KafkaSource"):
-        run("source: {kafka: {topic: t}}\nsink: {stdout: }\n")

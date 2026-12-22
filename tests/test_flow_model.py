@@ -9,7 +9,7 @@ from parcoblatta.flow.nodes import (
     Source, Transform, Sink,
     FileSource, TextSource, StdinSource,
     GithubSource, HttpSource, KafkaSource,
-    FileSink, StdoutSink, KafkaSink, GitSink,
+    FileSink, StdoutSink, KafkaSink,
     TreeSitterTransform, LlmTransform, JqTransform, GrepTransform, SubprocessTransform,
     BatchTransform, WindowTransform, LinesTransform, RenderTransform,
 )
@@ -249,7 +249,7 @@ def test_transform_list_multiple():
 def test_transform_scalar_jq():
     f = parse("source:\n  stdin:\ntransform:\n  jq: '.[] | select(.type)'\nsink:\n  stdout:\n")
     assert isinstance(f.transform[0], JqTransform)
-    assert f.transform[0].filter == ".[] | select(.type)"
+    assert f.transform[0].filter.program_string == ".[] | select(.type)"
 
 
 def test_transform_scalar_grep():
@@ -276,7 +276,7 @@ def test_transform_scalar_llm():
 
 def test_jqtransform_direct_scalar():
     t = JqTransform.model_validate(".[]")
-    assert t.filter == ".[]"
+    assert t.filter.program_string == ".[]"
 
 
 def test_greptransform_direct_scalar():
@@ -356,7 +356,7 @@ def test_registry_members():
         GrepTransform, JqTransform, LlmTransform, SubprocessTransform, TreeSitterTransform,
         BatchTransform, WindowTransform, LinesTransform, RenderTransform,
     }
-    assert set(Sink.members.values()) == {StdoutSink, FileSink, GitSink, KafkaSink}
+    assert set(Sink.members.values()) == {StdoutSink, FileSink, KafkaSink}
 
 
 def test_registry_keyed_by_type():
@@ -405,7 +405,7 @@ def test_unknown_keys_rejected():
 
 
 def test_flows_1_0_examples_parse():
-    examples = sorted(Path(__file__).parent.parent.joinpath("examples/flows_1.0").glob("*.yml"))
+    examples = sorted(Path(__file__).parent.parent.joinpath("examples/flows_1.0").rglob("*.yml"))
     assert examples
     for p in examples:
         Flow.from_yaml(p)

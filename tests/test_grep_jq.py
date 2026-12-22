@@ -107,8 +107,10 @@ def test_jq_runtime_errors_raise(filter, content):
 
 
 @pytest.mark.parametrize("yaml, expected", [
-    ("jq: .a", JqTransform(filter=".a")),
-    ("jq: {filter: '.[]'}", JqTransform(filter=".[]")),
+    ("jq: .a", ".a"),
+    ("jq: {filter: '.[]'}", ".[]"),
 ])
 def test_jq_yaml(yaml, expected):
-    assert transforms(yaml) == [expected]
+    [t] = transforms(yaml)
+    assert isinstance(t, JqTransform)
+    assert t.filter.program_string == expected
