@@ -47,7 +47,7 @@ reading anymore.
 Enough is enough!
 Parcoblatta is a way to push back on that.
 
-It's not just for AI. It can be used on its own, it includes a linter, it can be used to call deterministic,
+It's not just for AI. It can be used on its own, it can be used to call deterministic,
 40+ year old GNU tools or hand-written scripts. This will always be important, and will always be supported.
 
 But one of its main focuses is AI. It's one of the main reasons I wrote it.
