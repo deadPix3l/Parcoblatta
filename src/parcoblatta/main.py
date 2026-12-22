@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import logging
+import sys
 
 import typer
+from rich.console import Console
+from rich.logging import RichHandler
 
 from parcoblatta.flow.cli import app as flow_app
 from parcoblatta.init.cli import app as init_app
@@ -23,7 +26,11 @@ def cli() -> None:
 
 def main() -> None:
     """Run the Typer CLI adapter."""
-    logging.basicConfig(level=logging.INFO)
+    if sys.stderr.isatty():
+        handler = RichHandler(console=Console(stderr=True), show_path=False)
+        logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s", handlers=[handler])
+    else:
+        logging.basicConfig(level=logging.INFO)
     app()
 
 
