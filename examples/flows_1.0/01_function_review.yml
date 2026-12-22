@@ -10,7 +10,7 @@ transform:
         ) @function
 
   - llm:
-      model: gpt-4o
+      model: openai:gpt-4o
       prompt: |
         Review this function for bugs and style issues.
         {{ content }}
