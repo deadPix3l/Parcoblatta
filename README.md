@@ -26,10 +26,9 @@ read the repo, find all the places where this pattern happens, and then...
 into this:
 
 ```text
-Tree-sitter query
-  -> match event
-  -> JSONL / Kafka / prompt
-  -> focused downstream work
+source (files, GitHub, HTTP, Kafka, stdin)
+  -> transforms (Tree-sitter, grep, jq, templates, shell commands, LLMs)
+  -> sinks (files, stdout, Kafka)
 ```
 
 It is especially useful when the downstream worker is an AI coding agent. Agents are much better when the task is already boxed in:
@@ -43,133 +42,172 @@ It is especially useful when the downstream worker is an AI coding agent. Agents
 
 Tree-sitter chooses the scope. Parcoblatta packages it. The agent, script, or human gets a small thing to deal with.
 
-## Usage
-
-Run a flow config:
+## Install
 
 ```bash
-uv run parcoblatta run examples/flows/functions_and_classes.yml
+pip install parcoblatta
 ```
 
-A config has shared code input and one or more rules. Each rule has one or more Tree-sitter queries and outputs.
+Requires Python 3.12+.
+
+## Usage
+
+Write a starter flow, check that it parses, then run it:
+
+```bash
+parcoblatta init
+parcoblatta flow --dry-run flow.yml
+parcoblatta flow flow.yml
+```
+
+A flow has one or more sources, optional transforms, and one or more sinks:
 
 ```yaml
-code:
-  file: src/parcoblatta
+source:
+  file: src/**/*.py
 
-rules:
-  - query:
-      file: queries/functions.scm
-    output:
-      file: functions.jsonl
+transform:
+  - treesitter:
+      language: python
+      query: |
+        (function_definition
+          name: (identifier) @name
+        ) @function
 
-  - query:
-      text: |
-        (class_definition) @class
-    output:
-      file: classes.jsonl
+sink:
+  file: functions.jsonl
 ```
 
-Each JSONL line is a `MatchEvent`: one Tree-sitter query match with grouped captures, full contiguous source context, compact source context, and quickfix-style location metadata.
+Records go through the transforms in order, and every sink gets every resulting record.
+
+Each Tree-sitter match becomes one record. Strings are written as is, anything else as JSON, so this flow writes one JSON object per line:
 
 ```json
 {
-  "file": "src/parcoblatta/scanner/scanner.py",
-  "language": "python",
-  "query": "functions",
-  "match_index": 0,
-  "pattern_index": 0,
-  "full_text": "...",
-  "compact_text": "...",
-  "captures": []
+  "query": "inline:0",
+  "pattern": 0,
+  "text": "def main() -> None: ...",
+  "line": 17,
+  "captures": {"function": "def main() -> None: ...", "name": "main"}
 }
 ```
 
-## Prompt rendering
+(Wrapped here for reading.)
 
-Parcoblatta can also render prompt events from match events. It does not call an LLM. It prepares the next event for whatever worker consumes it.
-
-```bash
-uv run parcoblatta run examples/flows/review_functions.yml
-```
-
-That example emits one prompt per matched function, with instructions to stay inside the captured scope.
-
-Prompt templates use Python `string.Template` syntax. Available variables include:
-
-- `$file`
-- `$language`
-- `$query`
-- `$match_index`
-- `$pattern_index`
-- `$full_text`
-- `$compact_text`
-- `$quickfix`
-- `$captures_json`
-- `$event_json`
-
-Example:
+Records also carry metadata, such as the file they came from. Set `meta: true` on a sink to write `{...metadata, "content": ...}` instead of just the content:
 
 ```yaml
-rules:
-  query:
-    file: queries/functions.scm
-  prompt:
-    text: |
-      You are reviewing one $language match from $file.
+sink:
+  file:
+    path: functions.jsonl
+    meta: true
+```
+
+More flows are in [examples/flows_1.0](./examples/flows_1.0).
+
+## Nodes
+
+Sources:
+
+| Name | What it reads |
+| --- | --- |
+| `file` | files, directories, or globs |
+| `github` | files from a shallow clone of `owner/name` |
+| `http` | the response from each URL |
+| `kafka` | topics, until interrupted |
+| `stdin` | all of stdin as one record |
+| `text` | inline text |
+
+Transforms:
+
+| Name | What it does |
+| --- | --- |
+| `treesitter` | one record per query match; `query` is inline, `file` is `.scm` files |
+| `lines` | split text into lines, or chunks of `n` lines |
+| `grep` | keep records that match a regex |
+| `jq` | run a jq filter |
+| `render` | render Jinja templates |
+| `subprocess` | pipe each record through a shell command |
+| `llm` | send each record to a model; the reply becomes the content |
+| `keep` | save the current content in the metadata for later templates |
+| `batch` | group records into lists of `size`, or one list without it |
+| `window` | sliding windows of `size` records |
+
+Sinks:
+
+| Name | Where it writes |
+| --- | --- |
+| `file` | one or more files, overwritten on each run |
+| `stdout` | stdout |
+| `kafka` | one or more topics |
+
+## Prompts and LLMs
+
+`render` and `llm` prompts are Jinja templates that see `content` and `meta`. Use `render` to prepare prompts for some other worker:
+
+```yaml
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter: (function_definition) @function
+  - render: |
+      Review this function from {{ meta.file }}:{{ content.line }}.
       Stay inside this scope.
 
-      $compact_text
-    output:
-      file: prompts.jsonl
+      {{ content.text }}
+
+sink:
+  stdout:
 ```
 
-Set `format: openai` to emit OpenAI-style chat message events instead of simple prompt events:
+Or use `llm` to call the model directly:
 
 ```yaml
-prompt:
-  format: openai
-  model: gpt-4.1-mini
-  text: "Review this match: $compact_text"
-  output:
-    file: openai-prompts.jsonl
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter: (function_definition) @function
+  - llm:
+      model: openai:gpt-4o
+      prompt: |
+        Review this function for bugs. If it is fine, say so.
+
+        {{ content.text }}
+
+sink:
+  file: reviews.txt
 ```
 
-## Linting
+`model` is a [pydantic-ai](https://ai.pydantic.dev/) `provider:model` name. OpenAI and Anthropic support is installed by default. API keys come from the provider's usual environment variable, such as `OPENAI_API_KEY`. Each record is one request, so narrow the source before pointing this at a big repo.
 
-Parcoblatta also includes a small Tree-sitter-query-based linter.
-
-```bash
-uv run parcoblatta lint examples/lint/demo_violations.py
-```
-
-Built-in example rules live in `queries/lint/`, including bare `except`, mutable defaults, `eval` / `exec`, debug `print`, and production `assert` patterns.
-
-By default, linting skips common generated/vendor directories such as `.venv`, `venv`, `site-packages`, `node_modules`, `dist`, and cache directories. Add more ignores with `--exclude` or in `pyproject.toml`:
-
-```toml
-[tool.parcoblatta.lint]
-code = ["."]
-exclude = [".venv", "venv", "site-packages", "_scratch", "generated"]
-```
-
-## Kafka output
+## Kafka
 
 If you have Kafka or Redpanda listening on `localhost:9092`:
 
-```bash
-uv run parcoblatta run examples/flows/kafka.yml
-```
-
-Example output config:
-
 ```yaml
-output:
-  topic: parcoblatta.matches
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter: (class_definition) @class
+
+sink:
   kafka:
     bootstrap_servers: localhost:9092
-    client_id: parcoblatta-example
+    topic: parcoblatta.matches
 ```
+
+## Upgrading from 0.6
+
+The flow format is new, and 0.6 configs will not load:
+
+- `parcoblatta run` is now `parcoblatta flow`
+- `code` is now `source`, `output` is now `sink`, and `rules` are gone: use one flow file per rule
+- `query` is now the `treesitter` transform
+- `prompt` is now `render` or `llm`, with Jinja (`{{ content.text }}`) instead of `$compact_text`
+- `parcoblatta lint` and its built-in rules are gone
 
 ## Why Kafka? Why JSONL?
 
@@ -180,7 +218,9 @@ Both are just ways to keep Parcoblatta from becoming a giant swiss-army-knife to
 
 ## Writing queries
 
-A few Python queries are provided to get started. The real power begins when you write your own.
+The examples have a few Python queries to get started. The real power begins when you write your own.
+
+Only the Python grammar is installed by default. For another language, install its `tree-sitter-<language>` package and set `language`.
 
 If you were hoping for non-Python-centric queries, sorry, ask an LLM I guess.
 Or better yet, learn Tree-sitter's scheme-like query syntax. It's not hard, and it's worth it.
