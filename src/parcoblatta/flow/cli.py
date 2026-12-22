@@ -17,7 +17,7 @@ def flow(
             readable=True,
             help="YAML flow config file.",
         ),
-    ] = None,
+    ],
     log_level: Annotated[
         str | None,
         typer.Option("--log-level", help="Python logging level for flow execution."),
