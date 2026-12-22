@@ -1,10 +1,12 @@
 import sys
+from pydantic import ConfigDict
 
 from parcoblatta.flow.base_models import InferType, Registry
 from parcoblatta.flow.record import Record
 from abc import ABC, abstractmethod
 
 class Source(InferType, Registry, ABC):
+    model_config = ConfigDict(extra="forbid")
 
     @abstractmethod
     def read(self):
