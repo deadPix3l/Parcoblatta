@@ -16,4 +16,4 @@ transform:
         {{ content }}
 
 sink:
-  stdout: true
+  stdout:
