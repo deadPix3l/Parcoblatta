@@ -7,7 +7,7 @@ from typing import Self
 
 from jinja2 import Template
 
-from parcoblatta.cli.lint.colors import ANSIColor, NoColor
+from .colors import ANSIColor, NoColor
 from parcoblatta.scanner.models import MatchEvent
 
 from parcoblatta import TEMPLATES_PATH

@@ -12,7 +12,7 @@ from pydantic_settings import (
 )
 
 from parcoblatta import QUERIES_PATH
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 DEFAULT_EXCLUDE = [
     ".git",

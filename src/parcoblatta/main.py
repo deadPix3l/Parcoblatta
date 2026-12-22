@@ -3,7 +3,7 @@ from __future__ import annotations
 import typer
 
 from parcoblatta.cli.flow.app import app as flow_app
-from parcoblatta.cli.lint.app import app as lint_app
+from parcoblatta.lint.cli import app as lint_app
 
 app = typer.Typer(no_args_is_help=True)
 app.add_typer(flow_app)
