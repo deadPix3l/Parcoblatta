@@ -9,12 +9,12 @@ transform:
       .events[] | select(.severity == "critical")
 
   - llm:
-      model: gpt-4o-mini
+      model: openai:gpt-4o-mini
       prompt: |
         Summarize this event in one sentence:
         {{ content }}
 
 sink:
   kafka:
-    broker: kafka:9092
+    bootstrap_servers: kafka:9092
     topic: events.summaries
