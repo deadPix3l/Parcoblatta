@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+from contextlib import ExitStack
+from itertools import chain
+from typing import Any, Iterable
 from pydantic import Field
 
 from parcoblatta.flow.base_models.yaml import YamlModel
 from parcoblatta.flow.validators import build_union_list
+# importing nodes registers every Source/Transform/Sink subclass
 from parcoblatta.flow.nodes import (
     Source,
     Transform,
@@ -20,5 +24,18 @@ class Flow(YamlModel):
     transform:  Transforms  = Field(default_factory=list)
     sink:       Sinks
 
+    def _stream(self) -> Iterable[Any]:
+        return chain.from_iterable(s.read() for s in self.source)
+
     def run(self) -> None:
-        pass
+        """ pull one record at a time: source -> each transform -> every sink """
+        records = self._stream()
+        for t in self.transform:
+            records = t.stream(records)
+
+        with ExitStack() as stack:
+            sinks = [stack.enter_context(s) for s in self.sink]
+            for record in records:
+                for s in sinks:
+                    s.write({**record.meta, "content": record.content} if s.meta else record.content)
+
