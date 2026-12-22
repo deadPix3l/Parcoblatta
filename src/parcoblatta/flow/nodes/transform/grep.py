@@ -1,4 +1,5 @@
+from parcoblatta.flow.base_models import ScalarModel
 from .base import Transform
 
-class GrepTransform(Transform):
+class GrepTransform(ScalarModel, Transform):
     pattern: str

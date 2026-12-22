@@ -1,10 +1,11 @@
 from collections import deque
 from pydantic import Field
 
+from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
 from .base import Transform
 
-class WindowTransform(Transform):
+class WindowTransform(ScalarModel, Transform):
     """ `[a, b, c, d, e]` with size 3, step 1 -> `[a, b, c], [b, c, d], [c, d, e]`
 
     Only full windows are emitted; a stream shorter than `size` emits nothing.

@@ -1,13 +1,14 @@
 from typing import Literal
 from pydantic import Field, ConfigDict
 
+from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.validators.list import AutoList
 from parcoblatta.flow.record import Record
 from .base import Source
 
 import httpx
 
-class HttpSource(Source):
+class HttpSource(ScalarModel, Source):
     model_config = ConfigDict(extra='allow')
 
     url: AutoList[str]
