@@ -6,12 +6,15 @@ from parcoblatta.flow.record import Record
 from .base import Transform
 
 class BatchTransform(ScalarModel, Transform):
-    """ `[a, b, c, d, e]` with size 2 -> `[a, b], [c, d], [e]`
+    """ `[a, b, c, d, e]` with size 2 -> `[a, b], [c, d], [e]`; without a size -> `[a, b, c, d, e]`
 
+    Without a size, every record is held in memory and nothing is emitted until the source
+    ends; set one for sources that never end (e.g. `kafka`). An empty stream emits nothing.
     Each batch is `Record([contents...], {"items": [metas...]})`.
     """
-    size: int = Field(gt=0)
+    size: int | None = Field(default=None, gt=0)
 
     def stream(self, records):
-        for chunk in batched(records, self.size):
+        chunks = batched(records, self.size) if self.size else filter(None, [tuple(records)])
+        for chunk in chunks:
             yield Record([r.content for r in chunk], {"items": [r.meta for r in chunk]})
