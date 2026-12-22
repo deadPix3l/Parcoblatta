@@ -31,6 +31,7 @@ class FileSource(ScalarModel, Source):
 
     def read(self):
         for path in expand(self.path):
+            logger.debug("reading %s", path)
             data = path.read_bytes()
             try:
                 content = data.decode("utf-8")
