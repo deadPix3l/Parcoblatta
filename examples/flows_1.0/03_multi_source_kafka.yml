@@ -7,16 +7,14 @@ source:
 transform:
   - treesitter:
       language: python
-      text: |
+      query: |
         (class_definition
           name: (identifier) @name
         ) @class
 
-  - grep:
-      pattern: "password|secret|token"
-      mode: any
+  - jq: select(.text | test("password|secret|token"))
 
 sink:
   kafka:
-    broker: kafka:9092
+    bootstrap_servers: kafka:9092
     topic: security.audit

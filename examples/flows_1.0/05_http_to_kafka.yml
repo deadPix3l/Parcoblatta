@@ -2,19 +2,19 @@ source:
   http:
     url: https://api.example.com/events
     headers:
-      Authorization: Bearer {{ env.API_KEY }}
+      Authorization: Bearer YOUR_API_KEY
 
 transform:
   - jq: |
       .events[] | select(.severity == "critical")
 
   - llm:
-      model: gpt-4o-mini
+      model: openai:gpt-4o-mini
       prompt: |
         Summarize this event in one sentence:
         {{ content }}
 
 sink:
   kafka:
-    broker: kafka:9092
+    bootstrap_servers: kafka:9092
     topic: events.summaries
