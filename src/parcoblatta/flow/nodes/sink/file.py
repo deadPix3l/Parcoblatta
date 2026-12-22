@@ -13,7 +13,12 @@ from .base import Sink
 logger = logging.getLogger(__name__)
 
 class FileSink(ScalarModel, Sink):
+    """ write each record to every `path`, followed by `separator`; non-`str` content is written as JSON
+
+    Files are overwritten on each run. Use `separator: ""` to write content exactly as is.
+    """
     path: AutoList[Path] = Field(default_factory=list)
+    separator: str = "\n"
     _files: list[TextIO] = PrivateAttr(default_factory=list)
     _stack: ExitStack = PrivateAttr(default_factory=ExitStack)
 
@@ -44,5 +49,5 @@ class FileSink(ScalarModel, Sink):
     @json_or_string
     def write(self, record) -> None:
         for f in self._files:
-            f.write(record)
+            f.write(record + self.separator)
 
