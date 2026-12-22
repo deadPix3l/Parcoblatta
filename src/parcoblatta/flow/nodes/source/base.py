@@ -1,8 +1,10 @@
+import sys
 from collections.abc import Iterator
 
 from pydantic import ConfigDict
 
 from parcoblatta.flow.base_models import InferType, Registry
+from parcoblatta.flow.record import Record
 from abc import ABC, abstractmethod
 
 class Source(InferType, Registry, ABC):
@@ -14,5 +16,8 @@ class Source(InferType, Registry, ABC):
         raise NotImplementedError(f"{type(self).__name__} can't be read yet")
 
 class StdinSource(Source):
-    pass
+    """ yields all of stdin as one `Record`; split it with `lines` """
+
+    def read(self):
+        yield Record(sys.stdin.read())
 
