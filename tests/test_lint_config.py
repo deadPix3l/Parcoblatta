@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from parcoblatta import QUERIES_PATH
-from parcoblatta.cli.lint.config import LintConfig, load_lint_config
+from parcoblatta.lint.config import LintConfig, load_lint_config
 
 
 def test_lint_config_discovers_pyproject_upward_without_searching_siblings(tmp_path, monkeypatch):
