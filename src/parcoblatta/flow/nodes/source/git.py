@@ -1,3 +1,4 @@
+import logging
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,8 @@ from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.list import AutoList
 from .base import Source
 from .file import FileSource
+
+logger = logging.getLogger(__name__)
 
 class GithubSource(ScalarModel, Source):
     repo: AutoList[str]
@@ -22,6 +25,7 @@ class GithubSource(ScalarModel, Source):
         branch = ["--branch", self.branch] if self.branch else []
         for repo in self.repo:
             with TemporaryDirectory(prefix="parcoblatta-") as tmp:
+                logger.info("cloning %s (branch: %s)", repo, self.branch or "default")
                 subprocess.run(
                     ["git", "clone", "--depth", "1", "--quiet", *branch, self.host + repo, tmp],
                     check=True,
