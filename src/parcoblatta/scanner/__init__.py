@@ -6,7 +6,7 @@ from parcoblatta.scanner.models import (
     PromptEvent,
     PromptEventOpenAI,
 )
-from parcoblatta.scanner.validators import ensure_list
+from parcoblatta.flow.validators import ensure_list
 
 __all__ = [
     "Capture",
