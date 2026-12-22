@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 from pydantic import Field, ConfigDict
 
@@ -8,6 +9,7 @@ from .base import Source
 
 import httpx
 
+logger = logging.getLogger(__name__)
 class HttpSource(ScalarModel, Source):
     model_config = ConfigDict(extra='allow')
 
@@ -19,6 +21,7 @@ class HttpSource(ScalarModel, Source):
             try:
                 response = httpx.request(self.method, url, **self.model_extra)
             except (httpx.HTTPError, httpx.InvalidURL) as e:
+                logger.warning("[%s] %s failed: %s", self.method, url, e)
                 continue
 
             response_dict = {

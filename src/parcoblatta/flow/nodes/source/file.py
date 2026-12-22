@@ -8,6 +8,7 @@ from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.list import AutoList
 from .base import Source
 
+logger = logging.getLogger(__name__)
 
 
 def matches(path: Path) -> list[Path]:
@@ -30,11 +31,13 @@ class FileSource(ScalarModel, Source):
 
     def read(self):
         for path in expand(self.path):
+            logger.debug("reading %s", path)
             data = path.read_bytes()
             try:
                 content = data.decode("utf-8")
             except UnicodeDecodeError:
                 if not self.binary:
+                    logger.debug("skipping binary file %s", path)
                     continue
                 content = data
             yield Record(content, {"file": path})
