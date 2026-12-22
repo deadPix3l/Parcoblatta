@@ -11,7 +11,7 @@ app = typer.Typer()
 @app.command()
 def flow(
     config: Annotated[
-        Path | None,
+        Path,
         typer.Argument(
             dir_okay=False,
             readable=True,
@@ -28,6 +28,12 @@ def flow(
     ] = False,
 ) -> None:
     """ run a flow """
+    if log_level:
+        try:
+            logging.getLogger("parcoblatta").setLevel(log_level.upper())
+        except ValueError as e:
+            raise typer.BadParameter(str(e), param_hint="--log-level") from e
+
     if dry_run:
         from sys import exit
         from rich import print
@@ -40,6 +46,7 @@ def flow(
             print(e)
             exit(1)
 
+    logger.info("loading flow %s", config)
     f = Flow.from_yaml(config)
     f.run()
 
