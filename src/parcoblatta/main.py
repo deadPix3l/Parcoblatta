@@ -18,19 +18,18 @@ app.add_typer(init_app)
 app.add_typer(lint_app)
 app.add_typer(worker_app)
 
-
-@app.callback()
-def cli() -> None:
-    """Parcoblatta command line interface."""
-
-
 def main() -> None:
     """Run the Typer CLI adapter."""
     if sys.stderr.isatty():
         handler = RichHandler(console=Console(stderr=True), show_path=False)
-        logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s", handlers=[handler])
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(name)s: %(message)s",
+            handlers=[handler]
+        )
     else:
         logging.basicConfig(level=logging.INFO)
+
     app()
 
 
