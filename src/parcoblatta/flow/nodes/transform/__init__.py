@@ -2,6 +2,7 @@ from .base import *
 from .batch import *
 from .grep import *
 from .jq import *
+from .keep import *
 from .lines import *
 from .render import *
 from .llm import *
