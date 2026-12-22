@@ -2,7 +2,10 @@ from collections.abc import Iterable, Mapping
 from typing import (
     overload,
     Any,
+    Annotated,
+    TypeVar,
 )
+from pydantic import BeforeValidator
 
 @overload
 def ensure_list(value: None) -> list: ...
@@ -26,3 +29,5 @@ def ensure_list(value: Any) -> list:
 
     return [value]
 
+_L = TypeVar("_L")
+AutoList = Annotated[list[_L], BeforeValidator(ensure_list)]
