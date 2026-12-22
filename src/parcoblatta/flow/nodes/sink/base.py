@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from parcoblatta.flow.base_models import InferType, Registry
 from abc import ABC, abstractmethod
 
-class Sink(BaseModel, ABC):
+class Sink(InferType, Registry, ABC):
 
     @abstractmethod
     def write(self, record) -> None:

@@ -1,10 +1,10 @@
 import sys
 
-from pydantic import BaseModel
+from parcoblatta.flow.base_models import InferType, Registry
 from parcoblatta.flow.record import Record
 from abc import ABC, abstractmethod
 
-class Source(BaseModel, ABC):
+class Source(InferType, Registry, ABC):
 
     @abstractmethod
     def read(self):

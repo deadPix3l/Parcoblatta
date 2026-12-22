@@ -1,7 +1,10 @@
-from pydantic import BaseModel
+from collections.abc import Iterable, Iterator
 from dataclasses import replace
 
-class Transform(BaseModel):
+from parcoblatta.flow.base_models import InferType, Registry
+from parcoblatta.flow.record import Record
+
+class Transform(InferType, Registry):
     def stream(self, records):
         """ default: `self(record.content)` for each record; each output keeps that record's meta
 
