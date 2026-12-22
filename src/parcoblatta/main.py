@@ -11,12 +11,6 @@ app.add_typer(flow_app)
 app.add_typer(init_app)
 app.add_typer(lint_app)
 
-
-@app.callback()
-def cli() -> None:
-    """Parcoblatta command line interface."""
-
-
 def main() -> None:
     """Run the Typer CLI adapter."""
     app()
