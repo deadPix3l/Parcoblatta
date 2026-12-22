@@ -2,6 +2,8 @@ from parcoblatta.flow.base_models import InferType, Registry
 from abc import ABC, abstractmethod
 
 class Sink(InferType, Registry, ABC):
+    meta: bool = False
+    """ write `{**meta, "content": content}` instead of just the content """
     def __enter__(self):
         return self
 
