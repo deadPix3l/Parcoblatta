@@ -1,3 +1,4 @@
+import logging
 from types import TracebackType
 from typing import Self, TextIO
 from contextlib import ExitStack
@@ -8,6 +9,8 @@ from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.utils.decorators import json_or_string
 from parcoblatta.flow.validators.list import AutoList
 from .base import Sink
+
+logger = logging.getLogger(__name__)
 
 class FileSink(ScalarModel, Sink):
     path: AutoList[Path] = Field(default_factory=list)
@@ -24,6 +27,7 @@ class FileSink(ScalarModel, Sink):
             self._stack.close()
             self._files.clear()
             raise
+        logger.info("writing to %s", ", ".join(map(str, self.path)))
         return self
 
     def __exit__(
@@ -41,5 +45,4 @@ class FileSink(ScalarModel, Sink):
     def write(self, record) -> None:
         for f in self._files:
             f.write(record)
-
 
