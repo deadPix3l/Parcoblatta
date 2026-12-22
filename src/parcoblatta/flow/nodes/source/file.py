@@ -43,8 +43,8 @@ class FileSource(ScalarModel, Source):
             yield Record(content, {"file": path})
 
 
-    content: list[str]
 class TextSource(ScalarModel, Source):
+    content: AutoList[str]
 
     def read(self):
         for text in self.content:
