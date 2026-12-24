@@ -25,4 +25,8 @@ class JqTransform(ScalarModel, Transform):
     filter: JqProgram
 
     def __call__(self, content):
-        yield from self.filter.input_text(content) if isinstance(content, str) else self.filter.input_value(content)
+        yield from (
+            self.filter.input_text(content)
+            if isinstance(content, str)
+            else self.filter.input_value(content)
+        )
