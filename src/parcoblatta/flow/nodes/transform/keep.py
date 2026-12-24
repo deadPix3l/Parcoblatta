@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from parcoblatta.flow.base_models import ScalarModel
 from .base import Transform
@@ -13,6 +13,7 @@ class KeepTransform(ScalarModel, Transform):
     `content` is rejected because sinks with `meta: true` use that key.
     """
     name: str
+    alias: str = Field(alias="as")
 
     @field_validator("name")
     @classmethod
@@ -23,4 +24,4 @@ class KeepTransform(ScalarModel, Transform):
 
     def stream(self, records):
         for record in records:
-            yield replace(record, meta={**record.meta, self.name: record.content})
+            yield replace(record, meta={**record.meta, (self.alias or self.name): record.content})
