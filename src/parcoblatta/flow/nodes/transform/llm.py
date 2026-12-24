@@ -5,6 +5,7 @@ from functools import cached_property
 from jinja2 import Environment, StrictUndefined, Template, TemplateError
 from pydantic import model_validator
 from pydantic_ai import Agent
+from pydantic_ai.agent import AgentSpec
 
 from parcoblatta.flow.base_models import ScalarModel
 from .base import Transform
@@ -22,8 +23,8 @@ class LlmTransform(ScalarModel, Transform):
     API key comes from its usual environment variable (`ANTHROPIC_API_KEY`, ...).
     """
     prompt: str = ""
-    model: str = "openai:gpt-4o"
     system: str = ""
+    spec: AgentSpec = AgentSpec()
 
     @model_validator(mode="after")
     def _compiles(self):
@@ -40,7 +41,7 @@ class LlmTransform(ScalarModel, Transform):
     @cached_property
     def _agent(self) -> Agent:
         # provider/API key are checked on the first request, so a flow loads (e.g. --dry-run) without one
-        return Agent(self.model, system_prompt=self.system or (), defer_model_check=True)
+        return Agent.from_spec(self.spec)
 
     def stream(self, records):
         for record in records:
