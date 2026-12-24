@@ -122,7 +122,7 @@ Transforms:
 
 | Name | What it does |
 | --- | --- |
-| `treesitter` | one record per query match; `query` is inline, `file` is `.scm` files |
+| `treesitter` | one record per query match; `query` is inline, or `query: {file: ...}` for `.scm` files |
 | `lines` | split text into lines, or chunks of `n` lines |
 | `grep` | keep records that match a regex |
 | `jq` | run a jq filter |
