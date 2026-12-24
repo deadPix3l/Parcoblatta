@@ -40,7 +40,7 @@ def test_non_text_gives_no_matches(content):
 def test_query_files_named_by_stem(tmp_path):
     (tmp_path / "funcs.scm").write_text(FUNCS)
     (tmp_path / "ids.scm").write_text("(class_definition name: (identifier) @cls)")
-    out = list(TreeSitterTransform(file=tmp_path)(SOURCE))
+    out = list(TreeSitterTransform(query={"file": tmp_path})(SOURCE))
     assert [(m["query"], m["text"]) for m in out] == [
         ("funcs", "def foo(a):\n    return a"), ("funcs", "def bar(self): pass"), ("ids", "C"),
     ]
@@ -50,7 +50,7 @@ def test_query_files_named_by_stem(tmp_path):
     {},
     {"query": "(nope"},
     {"query": "(identifier) @i", "language": "notalanguage"},
-    {"file": "does/not/exist.scm"},
+    {"query": {"file": "does/not/exist.scm"}},
 ])
 def test_rejects_bad_config(bad):
     with pytest.raises(ValidationError):

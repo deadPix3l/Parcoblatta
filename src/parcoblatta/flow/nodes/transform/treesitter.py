@@ -2,11 +2,11 @@ import importlib
 from functools import cache, cached_property
 from pathlib import Path
 
-from pydantic import Field, model_validator
+from pydantic import model_validator
 from tree_sitter import Language, Parser, Query, QueryCursor, QueryError
 
-from parcoblatta.flow.base_models import ScalarModel
-from parcoblatta.flow.nodes.source.file import expand
+from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
+from parcoblatta.flow.base_models.textfile import expand_paths
 from parcoblatta.flow.validators.list import AutoList
 from .base import Transform
 
@@ -32,7 +32,7 @@ def _query(language: str, text: str) -> Query:
 class TreeSitterTransform(ScalarModel, Transform):
     """ parse each record's content as `language`; every query match becomes a record
 
-    `query` is inline query text; `file` is `.scm` query files (file, dir, or glob).
+    `query` is inline query text, or `{file: ...}` for `.scm` query files (file, dir, or glob).
     Each output is a dict:
         query:    `inline:<i>` or the query file's stem
         pattern:  index of the pattern that matched
@@ -41,22 +41,19 @@ class TreeSitterTransform(ScalarModel, Transform):
         captures: `{name: text}`; a capture that matched several nodes gives a list of texts
     Content that isn't `str` or `bytes` gives no matches.
     """
-    query: AutoList[str] = Field(default_factory=list)
-    file: AutoList[Path] = Field(default_factory=list)
+    query: TextFileScalarModel
     language: str = "python"
 
     @model_validator(mode="after")
     def _compiles(self):
-        if not (self.query or self.file):
-            raise ValueError("set at least one of: query, file")
         self._queries
         return self
 
     @cached_property
     def _queries(self) -> list[tuple[str, Query]]:
-        sources = [(f"inline:{i}", text) for i, text in enumerate(self.query)]
+        sources = [(f"inline:{i}", text) for i, text in enumerate(self.query.text)]
         try:
-            sources += [(path.stem, path.read_text(encoding="utf-8")) for path in expand(self.file)]
+            sources += [(path.stem, path.read_text(encoding="utf-8")) for path in expand_paths(self.query.file)]
         except OSError as e:
             raise ValueError(str(e)) from e
         return [(name, _query(self.language, text)) for name, text in sources]
