@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 class LimitTransform(ScalarModel, Transform):
     """ stop iterating after at max `count` events """
 
-    count: int
-    start: int = 0
+    count: int = Field(ge=0)
+    start: int = Field(default=0, ge=0)
 
     def stream(self, records):
         return islice(
