@@ -23,7 +23,7 @@ def names(paths):
 
 
 def test_single_file(tree):
-    assert names(expand([Path("a.py")])) == ["a.py"]
+    assert names(expand_paths([Path("a.py")])) == ["a.py"]
 
 
 def test_absolute_file(tree):
