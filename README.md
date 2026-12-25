@@ -128,6 +128,7 @@ Transforms:
 | `jq` | run a jq filter |
 | `render` | render Jinja templates |
 | `subprocess` | pipe each record through a shell command |
+| `extism` | call a sandboxed WASM plugin ([example in Go](./examples/plugins/shout/main.go)); needs `parcoblatta[wasm]` |
 | `llm` | send each record to a model; the reply becomes the content |
 | `keep` | save the current content in the metadata for later templates |
 | `batch` | group records into lists of `size`, or one list without it |
