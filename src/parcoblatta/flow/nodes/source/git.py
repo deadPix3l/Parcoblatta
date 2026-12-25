@@ -14,6 +14,7 @@ from .file import FileSource
 logger = logging.getLogger(__name__)
 
 class GithubSource(ScalarModel, Source):
+    """ yields files from a shallow clone of each `owner/name` repo """
     repo: AutoList[str]
     path: AutoList[str] = Field(default_factory=lambda: ["."])
     branch: str = ""
