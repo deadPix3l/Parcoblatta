@@ -1,0 +1,18 @@
+on:
+  pull_request:
+    paths:
+      - "**/*.py"
+jobs:
+  wily:
+    uses: ./.github/workflows/wily.yml
+
+  wilycheck:
+    runs-on: ubuntu-slim
+    needs: wily
+    steps:
+      - name: Enforce code quality on PRs
+        if: ${{ fromJSON(needs.wily.outputs.wily) < fromJSON(50.0) }}
+        run: |
+          echo "::error ::Wily Code Quality is less than required (${{ needs.wily.outputs.wily }} < 50)"
+          exit 1
+

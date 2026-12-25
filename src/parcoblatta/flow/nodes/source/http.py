@@ -12,6 +12,7 @@ import httpx
 logger = logging.getLogger(__name__)
 
 class HttpSource(ScalarModel, Source):
+    """ yields the response text from each `url` """
     model_config = ConfigDict(extra='allow')
 
     url: AutoList[str]

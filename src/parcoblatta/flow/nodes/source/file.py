@@ -32,6 +32,7 @@ class FileSource(ScalarModel, Source):
 
 
 class TextSource(ScalarModel, Source):
+    """ yields each inline text as a `Record` """
     content: AutoList[str]
 
     def read(self):

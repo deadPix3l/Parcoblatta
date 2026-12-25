@@ -10,7 +10,9 @@ def _rewrap(chunks):
         yield Record([r.content for r in chunk], {"items": [r.meta for r in chunk]})
 
 class BatchTransform(ScalarModel, Transform):
-    """ `[a, b, c, d, e]` with size 2 -> `[a, b], [c, d], [e]`; without a size -> `[a, b, c, d, e]`
+    """ group records into lists of `size`, or one list without it
+
+    `[a, b, c, d, e]` with size 2 -> `[a, b], [c, d], [e]`; without a size -> `[a, b, c, d, e]`
 
     Without a size, every record is held in memory and nothing is emitted until the source
     ends; set one for sources that never end (e.g. `kafka`). An empty stream emits nothing.

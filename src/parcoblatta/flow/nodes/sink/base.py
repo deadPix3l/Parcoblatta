@@ -24,6 +24,7 @@ class Sink(InferType, Registry, ABC):
         raise NotImplementedError(f"{type(self).__name__} can't be written yet")
 
 class StdoutSink(Sink):
+    """ print each record; non-`str` content is written as JSON """
 
     @json_or_string
     def write(self, record: str) -> None:

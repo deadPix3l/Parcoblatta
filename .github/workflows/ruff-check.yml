@@ -1,0 +1,21 @@
+on:
+  pull_request:
+    paths:
+      - "**/*.py"
+      - "pyproject.toml"
+      - ".ruff.toml"
+      - "**/ruff.toml"
+jobs:
+  ruff:
+    uses: ./.github/workflows/ruff.yml
+
+  ruffcheck:
+    runs-on: ubuntu-slim
+    needs: ruff
+    steps:
+      - name: Enforce threshold on PRs
+        if: ${{ fromJSON(needs.ruff.outputs.ruff) > fromJSON(50) }}
+        run: |
+          echo "::error ::Ruff found ${{ needs.ruff.outputs.ruff }} issues (threshold 50)."
+          exit 1
+

@@ -1,0 +1,21 @@
+on:
+  workflow_call:
+    outputs:
+      wily:
+        description: Wily Score
+        value: ${{ jobs.wily.outputs.value }}
+
+jobs:
+  wily:
+    runs-on: ubuntu-slim
+    outputs:
+      value: ${{ steps.wily-rank.outputs.value }}
+    steps:
+
+      - uses: actions/checkout@v4
+      - run: pip install wily
+      - run: wily clean
+      - run: wily build .
+      - name: Run wily
+        id: wily-rank
+        run: echo "value=$(wily rank | tail -n2 | head -n1 | rev | cut -d " " -f2 | rev)" >> "$GITHUB_OUTPUT"

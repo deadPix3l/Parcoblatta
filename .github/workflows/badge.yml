@@ -1,0 +1,44 @@
+on:
+  push:
+    branches: master
+    paths-ignore:
+      - 'docs/**'
+      - '.github/**'
+      - 'CHANGELOG.md'
+
+
+  workflow_dispatch:
+
+jobs:
+  ruff:
+    uses: ./.github/workflows/ruff.yml
+  wily:
+    uses: ./.github/workflows/wily.yml
+
+  ruff-badge:
+    needs: ruff
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4 # DO NOT FORGET, or it cant find the action
+      - uses: ./.github/actions/create-badge
+        with:
+          label: Ruff
+          status: ${{needs.ruff.outputs.ruff}} errors
+          color: 'green'
+          filename: ruff.svg
+
+  wily-badge:
+    needs: wily
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4 # DO NOT FORGET, or it cant find the action
+      - uses: ./.github/actions/create-badge
+        with:
+          label: Wily
+          status: ${{needs.wily.outputs.wily}}%
+          color: 'green'
+          filename: wily.svg

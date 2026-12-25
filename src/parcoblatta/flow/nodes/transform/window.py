@@ -6,7 +6,9 @@ from parcoblatta.flow.record import Record
 from .base import Transform
 
 class WindowTransform(ScalarModel, Transform):
-    """ `[a, b, c, d, e]` with size 3, step 1 -> `[a, b, c], [b, c, d], [c, d, e]`
+    """ sliding windows of `size` records
+
+    `[a, b, c, d, e]` with size 3, step 1 -> `[a, b, c], [b, c, d], [c, d, e]`
 
     Only full windows are emitted; a stream shorter than `size` emits nothing.
     Each window is `Record([contents...], {"items": [metas...]})`.
