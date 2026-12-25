@@ -22,6 +22,9 @@ dependencies = [
 debug = [
     "rich>=15.0.0",
 ]
+wasm = [
+    "extism>=1.1.1",
+]
 
 [project.scripts]
 parcoblatta = "parcoblatta.main:main"

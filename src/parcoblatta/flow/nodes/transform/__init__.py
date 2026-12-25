@@ -1,5 +1,6 @@
 from .base import *
 from .batch import *
+from .extism import *
 from .grep import *
 from .jq import *
 from .keep import *
