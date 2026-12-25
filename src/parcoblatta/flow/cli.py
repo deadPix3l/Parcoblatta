@@ -1,12 +1,33 @@
-from .base import Flow
+from .base import Flow, Source, Transform, Sink
 from typing import Annotated
 from pathlib import Path
 
 
 import logging
 import typer
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+
 logger = logging.getLogger(__name__)
 app = typer.Typer()
+
+def _list_nodes(value: bool) -> None:
+    """ print every node with the first line of its docstring, in panels like `--help` """
+    if not value:
+        return
+    console = Console()
+    width = max(len(name) for root in (Source, Transform, Sink) for name in root.members)
+    for title, root in (("Sources", Source), ("Transforms", Transform), ("Sinks", Sink)):
+        table = Table(box=None, show_header=False, expand=True)
+        table.add_column(style="bold cyan", no_wrap=True, width=width)
+        table.add_column(ratio=1)
+        for name, node in root.members.items():
+            # Text: descriptions may contain `[...]`, which rich would read as markup
+            table.add_row(name, Text((node.__doc__ or "").strip().partition("\n")[0]))
+        console.print(Panel(table, title=title, title_align="left", border_style="dim"))
+    raise typer.Exit()
 
 @app.command()
 def flow(
@@ -25,6 +46,11 @@ def flow(
     dry_run: Annotated[
         bool,
         typer.Option("--dry-run", help="display parsed flow and exit")
+    ] = False,
+    list_nodes: Annotated[
+        bool,
+        # eager: runs before the missing `config` argument is an error
+        typer.Option("--list-nodes", help="list available nodes and exit", callback=_list_nodes, is_eager=True)
     ] = False,
 ) -> None:
     """ run a flow """
