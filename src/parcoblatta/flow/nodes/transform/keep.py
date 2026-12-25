@@ -21,6 +21,19 @@ class KeepTransform(ScalarModel, Transform):
             raise ValueError("'content' is reserved, pick another name")
         return v
 
-    def stream(self, records):
-        for record in records:
-            yield replace(record, meta={**record.meta, self.name: record.content})
+    def transform_record(self, record):
+        yield replace(record, meta={**record.meta, self.name: record.content})
+
+
+class DropTransform(KeepTransform):
+    """ delete `name` from record.meta; the content itself is unchanged """
+
+    def transform_record(self, record):
+        yield replace(record, meta={k:v for k,v in record.meta.items() if k != self.name})
+
+
+class RestoreTransform(KeepTransform):
+    """ restore `record.content` from `record.meta.name`; previous content is lost """
+
+    def transform_record(self, record):
+        yield replace(record, content=record.meta[self.name])
