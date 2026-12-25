@@ -1,4 +1,5 @@
 from itertools import count
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -114,3 +115,24 @@ def test_jq_yaml(yaml, expected):
     [t] = transforms(yaml)
     assert isinstance(t, JqTransform)
     assert t.filter.program_string == expected
+
+
+@pytest.mark.parametrize("content, expected", [
+    ({"a": 1}, [["x.py", 1]]),
+    ('{"a": 1}\n{"a": 2}', [["x.py", 1], ["x.py", 2]]),
+])
+def test_jq_meta(content, expected):
+    meta = {"file": Path("x.py")}
+    t = JqTransform(filter="[$meta.file, .a] # comment", meta=True)
+    assert list(t.stream([Record(content, meta)])) == [Record(out, meta) for out in expected]
+
+
+def test_jq_meta_differs_per_record():
+    assert [r.content for r in JqTransform(filter="$meta.i", meta=True).stream(records(["0", "0"]))] == [0, 1]
+
+
+def test_jq_meta_is_opt_in():
+    with pytest.raises(ValidationError):
+        JqTransform(filter="$meta.file")
+    [t] = transforms("jq: {filter: $meta.file, meta: true}")
+    assert t.filter.program_string == "$meta.file"
