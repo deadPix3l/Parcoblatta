@@ -1,0 +1,19 @@
+on:
+  workflow_call:
+    outputs:
+      ruff:
+        description: Ruff errors
+        value: ${{ jobs.ruff.outputs.total }}
+
+jobs:
+  ruff:
+    runs-on: ubuntu-slim
+    outputs:
+      total: ${{ steps.ruff.outputs.total}}
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: pip install ruff
+
+      - id: ruff
+        run: echo "total=$(ruff check | tail | awk '/Found/ {print $2}')" >> "${GITHUB_OUTPUT}"
