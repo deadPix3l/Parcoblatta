@@ -4,6 +4,7 @@ from .grep import *
 from .jq import *
 from .keep import *
 from .lines import *
+from .plugin import *
 from .render import *
 from .llm import *
 from .subprocess import *
