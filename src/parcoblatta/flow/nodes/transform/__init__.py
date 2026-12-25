@@ -5,6 +5,7 @@ from .jq import *
 from .keep import *
 from .lines import *
 from .plugin import *
+from .python import *
 from .render import *
 from .llm import *
 from .subprocess import *
