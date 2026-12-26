@@ -6,14 +6,41 @@
 - (n) A not so obvious and definitely over-reaching pun (tree(sitter) + roach (Kafka's "The Metamorphosis"))
 - (this) a structural code search tool for kicking off focused pipelines
 
-Given a codebase, Parcoblatta runs user-provided Tree-sitter queries and publishes the matches to JSONL files, stdout, or Kafka topics.
+Parcoblatta started as a treesitter-kafka connector, and then you were forced to use an external tool to take over.
+It has evolved into so much more, however, this simple flow is still very much supported, and even encouraged to
+take advantage of advanced features not available here.
 
-That sounds boring. Good.
 
-The point is to use deterministic structural queries to find the exact code you care about, then hand that bounded slice to whatever comes next: a linter, a script, a GNU tool, a queue, a dashboard, or an agent that badly needs less room to wander.
+The new Parcoblatta contains a myriad of sources, sinks, transforms, and even a plugin system to support custom behavior, either in python, or any WASM supported language!
+
+I still dont claim this to be perfect. If you find a bug, or want a new source/sink/transform implemented, please open an issue, or even better a PR! Contributions extremely welcome. (although slop will be rejected!)
+
+# Purpose
+
+I noticed many of my prompts were vague "refactor the codebase", or employed a for-each statement "for each function, do ...", which usually led to:
+- "finding files"
+- 5 tool calls, grep, find, some complex minimized python os.walk nonsense
+- "there are 100 functions"
+- 3 good refactors
+- "oh wait, maybe i should ..."
+- 5 tool calls
+- [COMPACTING]
+- "ive done the first batch of 10, would you like me to continue?"
+- "YES! I SAID DO ALL!"
+- "<thinking> the user is frustrated</thinking>"
+
+Ive come to the conclusion that the issue is one prompt doing the same thing 100 times in one session.
+Ive decided the answer is one prompt, templatized, sent 100 times with only the neccesary context, doing 1 thing, in 100 sessions.
+
+If that sounds like the solution to your problems, then read on! if that sounds like not what you need, this tool may still hold some value for you, but you're probably beter served by redpanda-connect, dbt, airflow, or another proper ETL tool.
+
+Parcoblatta can be used without ai or against non-code inputs,
+but the integrations with `pydantic_ai` and `treesitter` are its' standout features, and if you need neither,
+an ETL tool will almost certainly handle much higher throughput and have better support.
+I'm not going to convince you to use something thats not right for you.
 
 For the longer rant, see [WHY.md](./WHY.md).
-For concrete examples, see [USES.md](./USES.md).
+For concrete examples, see [USES.md](./USES.md) or [examples/flow]()
 
 ## What it is for
 
@@ -46,6 +73,7 @@ Tree-sitter chooses the scope. Parcoblatta packages it. The agent, script, or hu
 
 ```bash
 pip install parcoblatta
+pip install parcoblatta[wasm] # if loading plugins using the `extism` transform
 ```
 
 Requires Python 3.12+.
@@ -68,7 +96,6 @@ source:
 
 transform:
   - treesitter:
-      language: python
       query: |
         (function_definition
           name: (identifier) @name
@@ -79,6 +106,7 @@ sink:
 ```
 
 Records go through the transforms in order, and every sink gets every resulting record.
+Every transform takes in one record and can yield 0-many records, and capable of being 1-1 conversions, filters, or fan-out expansion.
 
 Each Tree-sitter match becomes one record. Strings are written as is, anything else as JSON, so this flow writes one JSON object per line:
 
@@ -94,7 +122,7 @@ Each Tree-sitter match becomes one record. Strings are written as is, anything e
 
 (Wrapped here for reading.)
 
-Records also carry metadata, such as the file they came from. Set `meta: true` on a sink to write `{...metadata, "content": ...}` instead of just the content:
+Records also carry metadata, such as the file they came from. Set `meta: true` on a sink to write `{"meta": {...metadata}, "content": ...}` instead of just the content:
 
 ```yaml
 sink:
@@ -107,40 +135,10 @@ More flows are in [examples/flows_1.0](./examples/flows_1.0).
 
 ## Nodes
 
-Sources:
-
-| Name | What it reads |
-| --- | --- |
-| `file` | files, directories, or globs |
-| `github` | files from a shallow clone of `owner/name` |
-| `http` | the response from each URL |
-| `kafka` | topics, until interrupted |
-| `stdin` | all of stdin as one record |
-| `text` | inline text |
-
-Transforms:
-
-| Name | What it does |
-| --- | --- |
-| `treesitter` | one record per query match; `query` is inline, or `query: {file: ...}` for `.scm` files |
-| `lines` | split text into lines, or chunks of `n` lines |
-| `grep` | keep records that match a regex |
-| `jq` | run a jq filter |
-| `render` | render Jinja templates |
-| `subprocess` | pipe each record through a shell command |
-| `extism` | call a sandboxed WASM plugin ([example in Go](./examples/plugins/shout/main.go)); needs `parcoblatta[wasm]` |
-| `llm` | send each record to a model; the reply becomes the content |
-| `keep` | save the current content in the metadata for later templates |
-| `batch` | group records into lists of `size`, or one list without it |
-| `window` | sliding windows of `size` records |
-
-Sinks:
-
-| Name | Where it writes |
-| --- | --- |
-| `file` | one or more files, overwritten on each run |
-| `stdout` | stdout |
-| `kafka` | one or more topics |
+you can view the available nodes using:
+```sh
+parcoblatta flow --list-nodes
+```
 
 ## Prompts and LLMs
 
