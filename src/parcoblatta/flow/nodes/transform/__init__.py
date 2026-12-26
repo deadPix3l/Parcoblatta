@@ -3,6 +3,7 @@ from .batch import *
 from .extism import *
 from .grep import *
 from .jq import *
+from .json import *
 from .keep import *
 from .lines import *
 from .plugin import *
