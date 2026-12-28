@@ -8,7 +8,7 @@ from tree_sitter import Language, Parser, Query, QueryCursor, QueryError
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
 from parcoblatta.flow.validators.list import AutoList
-from .base import Transform
+from .base import Node
 
 
 @cache
@@ -29,7 +29,7 @@ def _query(language: str, text: str) -> Query:
         raise ValueError(f"bad tree-sitter query: {e}") from e
 
 
-class TreeSitterTransform(ScalarModel, Transform):
+class TreeSitterNode(ScalarModel, Node):
     """ parse each record's content as `language`; every query match becomes a record
 
     `query` is inline query text, or `{file: ...}` for `.scm` query files (file, dir, or glob).

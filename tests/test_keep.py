@@ -2,30 +2,30 @@ import pytest
 from pydantic import ValidationError
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import KeepTransform
+from parcoblatta.flow.nodes import KeepNode
 from parcoblatta.flow.record import Record
 
 
 def test_saves_content_in_meta():
-    assert list(KeepTransform(name="x").stream([Record("a", {"file": "a.py"})])) == [
+    assert list(KeepNode(name="x").stream([Record("a", {"file": "a.py"})])) == [
         Record("a", {"file": "a.py", "x": "a"}),
     ]
 
 
 def test_does_not_change_records_sharing_the_same_meta():
     meta = {"file": "a.py"}
-    out = list(KeepTransform(name="x").stream([Record("a", meta), Record("b", meta)]))
+    out = list(KeepNode(name="x").stream([Record("a", meta), Record("b", meta)]))
     assert [r.meta["x"] for r in out] == ["a", "b"]
     assert meta == {"file": "a.py"}
 
 
 def test_overwrites_existing_name():
-    assert next(KeepTransform(name="x").stream([Record("new", {"x": "old"})])).meta == {"x": "new"}
+    assert next(KeepNode(name="x").stream([Record("new", {"x": "old"})])).meta == {"x": "new"}
 
 
 def test_rejects_content():
     with pytest.raises(ValidationError, match="reserved"):
-        KeepTransform(name="content")
+        KeepNode(name="content")
 
 
 def test_kept_values_reach_later_steps(capsys):

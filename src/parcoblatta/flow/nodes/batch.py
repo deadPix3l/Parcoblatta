@@ -3,13 +3,13 @@ from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
-from .base import Transform
+from .base import Node
 
 def _rewrap(chunks):
     for chunk in chunks:
         yield Record([r.content for r in chunk], {"items": [r.meta for r in chunk]})
 
-class BatchTransform(ScalarModel, Transform):
+class BatchNode(ScalarModel, Node):
     """ group records into lists of `size`, or one list without it
 
     `[a, b, c, d, e]` with size 2 -> `[a, b], [c, d], [e]`; without a size -> `[a, b, c, d, e]`
@@ -27,7 +27,7 @@ class BatchTransform(ScalarModel, Transform):
 
 from itertools import groupby
 
-class GroupByTransform(ScalarModel, Transform):
+class GroupByNode(ScalarModel, Node):
     """ groups events by a metadata key """
     key: str
     sort: bool = False

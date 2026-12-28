@@ -3,11 +3,11 @@ import json
 import pytest
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import FileSink
+from parcoblatta.flow.nodes import FileNode
 
 
 def write(records, **kwargs):
-    with FileSink(**kwargs) as sink:
+    with FileNode(**kwargs) as sink:
         for r in records:
             sink.write(r)
 

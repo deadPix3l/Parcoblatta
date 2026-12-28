@@ -15,11 +15,11 @@ from pydantic import Field, model_validator
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
 from parcoblatta.flow.validators.list import AutoList
-from .base import Transform
+from .base import Node
 
 
 
-class RenderTransform(TextFileScalarModel, Transform):
+class RenderNode(TextFileScalarModel, Node):
     """ render jinja templates per record; each template's output becomes a record (fan-out)
 
     `text` is inline templates; `file` is template files (file, dir, or glob), rendered after

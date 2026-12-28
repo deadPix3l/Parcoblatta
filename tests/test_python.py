@@ -1,12 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from parcoblatta.flow.nodes import Transform
+from parcoblatta.flow.nodes import Node
 from parcoblatta.flow.record import Record
 
 
 def load(code):
-    return Transform.members["python"].model_validate({"python": code})
+    return Node.members["python"].model_validate({"python": code})
 
 
 @pytest.mark.parametrize("code, content, expected", [

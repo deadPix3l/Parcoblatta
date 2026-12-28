@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from parcoblatta.flow.nodes import GithubSource
+from parcoblatta.flow.nodes import GithubNode
 from parcoblatta.flow.record import Record
 
 
@@ -28,7 +28,7 @@ def host(tmp_path):
 
 
 def test_clones_and_reads_every_file(host):
-    records = list(GithubSource(repo="owner/repo", host=host).read())
+    records = list(GithubNode(repo="owner/repo", host=host).read())
     assert records == [
         Record("readme", {"repo": "owner/repo", "file": Path("README.md")}),
         Record("print(1)", {"repo": "owner/repo", "file": Path("src/a.py")}),
@@ -36,12 +36,12 @@ def test_clones_and_reads_every_file(host):
 
 
 def test_binary_option_passed_through(host):
-    records = list(GithubSource(repo="owner/repo", host=host, binary=True).read())
+    records = list(GithubNode(repo="owner/repo", host=host, binary=True).read())
     assert Record(b"\x89PNG", {"repo": "owner/repo", "file": Path("logo.png")}) in records
 
 
 def test_branch(host):
-    records = GithubSource(repo="owner/repo", branch="other", host=host).read()
+    records = GithubNode(repo="owner/repo", branch="other", host=host).read()
     assert Path("other.txt") in [r.meta["file"] for r in records]
 
 
@@ -49,25 +49,25 @@ def test_temp_dir_removed_after_reading(host, monkeypatch):
     seen = []
     real_run = subprocess.run
     monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: seen.append(Path(cmd[-1])) or real_run(cmd, **kw))
-    list(GithubSource(repo="owner/repo", host=host).read())
+    list(GithubNode(repo="owner/repo", host=host).read())
     assert seen and not seen[0].exists()
 
 
 def test_missing_repo_fails_loudly(host):
     with pytest.raises(subprocess.CalledProcessError):
-        list(GithubSource(repo="owner/nope", host=host).read())
+        list(GithubNode(repo="owner/nope", host=host).read())
 
 
 def test_path_glob(host):
-    records = list(GithubSource(repo="owner/repo", host=host, path="**/*.py").read())
+    records = list(GithubNode(repo="owner/repo", host=host, path="**/*.py").read())
     assert records == [Record("print(1)", {"repo": "owner/repo", "file": Path("src/a.py")})]
 
 
 def test_path_dir_and_file(host):
-    records = GithubSource(repo="owner/repo", host=host, path=["src", "README.md"]).read()
+    records = GithubNode(repo="owner/repo", host=host, path=["src", "README.md"]).read()
     assert [r.meta["file"] for r in records] == [Path("src/a.py"), Path("README.md")]
 
 
 def test_path_no_match_fails_loudly(host):
     with pytest.raises(FileNotFoundError):
-        list(GithubSource(repo="owner/repo", host=host, path="*.rs").read())
+        list(GithubNode(repo="owner/repo", host=host, path="*.rs").read())

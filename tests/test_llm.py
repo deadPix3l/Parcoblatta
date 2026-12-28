@@ -4,7 +4,7 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import LlmTransform
+from parcoblatta.flow.nodes import LlmNode
 from parcoblatta.flow.record import Record
 
 
@@ -16,7 +16,7 @@ def echo(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
 
 
 def llm(**kw):
-    return LlmTransform(**kw)
+    return LlmNode(**kw)
 
 
 def reply(t, *records):
@@ -48,18 +48,18 @@ def test_instructions():
 def test_loads_without_api_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    LlmTransform(spec={"model": "anthropic:claude-opus-5-5"}, prompt="{{ content }}")
+    LlmNode(spec={"model": "anthropic:claude-opus-5-5"}, prompt="{{ content }}")
 
 
 def test_rejects_bad_template():
     with pytest.raises(ValidationError):
-        LlmTransform(prompt="{{ unclosed")
+        LlmNode(prompt="{{ unclosed")
 
 
 @pytest.mark.parametrize("yaml, expected", [
-    ("llm: 'review {{ content }}'", LlmTransform(prompt="review {{ content }}")),
+    ("llm: 'review {{ content }}'", LlmNode(prompt="review {{ content }}")),
     ("llm: {spec: {model: 'anthropic:claude-opus-5-5', instructions: terse}}",
-     LlmTransform(spec={"model": "anthropic:claude-opus-5-5", "instructions": "terse"})),
+     LlmNode(spec={"model": "anthropic:claude-opus-5-5", "instructions": "terse"})),
 ])
 def test_yaml(yaml, expected):
     flow = Flow.model_validate_yaml(f"source: {{text: x}}\ntransform:\n  - {yaml}\nsink: {{stdout: }}\n")

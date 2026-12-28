@@ -14,7 +14,7 @@ class ScalarModel(BaseModel):
 
         implicit:
             first field defined in this class's own body (other than 'type' descriminator);
-            inherited fields (e.g. `Sink.meta`) are never implied
+            inherited fields (e.g. `Node.meta`) are never implied
             # relies on python 3.7+ guaranteed dict key ordering
 
     Limitations:

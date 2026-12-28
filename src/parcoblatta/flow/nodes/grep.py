@@ -4,7 +4,7 @@ from functools import cache
 from pydantic import Field, model_validator
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 
 @cache
@@ -15,7 +15,7 @@ def _regex(pattern: str, flags: str) -> re.Pattern:
         raise ValueError(f"bad regex {pattern!r}: {e}") from e
 
 
-class GrepTransform(ScalarModel, Transform):
+class GrepNode(ScalarModel, Node):
     """ keep records whose content matches `pattern` (`re.search`); drop the rest
 
     `flags` are inline regex flags: `"i"` -> `(?i)`, `"ms"` -> `(?ms)`.

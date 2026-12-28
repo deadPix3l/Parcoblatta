@@ -3,7 +3,7 @@ from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
-from .base import Transform
+from .base import Node
 
 from itertools import islice
 
@@ -11,7 +11,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-class LimitTransform(ScalarModel, Transform):
+class LimitNode(ScalarModel, Node):
     """ stop iterating after at max `count` events """
 
     count: int = Field(ge=0)
@@ -24,7 +24,7 @@ class LimitTransform(ScalarModel, Transform):
             self.count + self.start
         )
 
-class RateLimitTransform(ScalarModel, Transform):
+class RateLimitNode(ScalarModel, Node):
     """ slow down events to prevent timeouts or errors """
 
     seconds:        float = Field(default=0, ge=0)

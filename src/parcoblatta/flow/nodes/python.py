@@ -8,10 +8,10 @@ from typing import Any
 from pydantic import model_validator
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 
-class PythonTransform(ScalarModel, Transform):
+class PythonNode(ScalarModel, Node):
     """ run inline python for each record; every value it yields becomes a record
 
     WARNING:

@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from parcoblatta.flow.nodes import Transform
+from parcoblatta.flow.nodes import Node
 
 extism = pytest.importorskip("extism")
 PLUGIN = Path(__file__).parent / "plugin.wat"
 
 
 def load(function, **config):
-    return Transform.members["extism"].model_validate(
+    return Node.members["extism"].model_validate(
         {"extism": {"wasm": PLUGIN, "function": function, **config}}
     )
 

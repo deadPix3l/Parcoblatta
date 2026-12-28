@@ -3,12 +3,12 @@ import logging
 import subprocess
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 logger = logging.getLogger(__name__)
 
 
-class SubprocessTransform(ScalarModel, Transform):
+class SubprocessNode(ScalarModel, Node):
     """ run `command` in a shell for each record: content goes to stdin, stdout becomes the content
 
     Pipes and redirects work: `"grep def | wc -l"`. Content that isn't `str` or `bytes` is sent

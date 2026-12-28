@@ -5,13 +5,13 @@ from pydantic import Field, ConfigDict
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.validators.list import AutoList
 from parcoblatta.flow.record import Record
-from .base import Source
+from .base import Node
 
 import httpx
 
 logger = logging.getLogger(__name__)
 
-class HttpSource(ScalarModel, Source):
+class HttpNode(ScalarModel, Node):
     """ yields the response text from each `url` """
     model_config = ConfigDict(extra='allow')
 

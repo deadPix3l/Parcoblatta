@@ -7,17 +7,17 @@ class InferType(BaseModel):
     """ Infer the `type` discriminator from the class name
 
     Example:
-        class SomethingSource(Source):
+        class SomethingNode(Node):
             type: Literal["something"] = "something" # this is very redundant
 
         is inferred as:
-            type = 'SomethingSource'.removesuffix('Source').lower()
+            type = 'SomethingNode'.removesuffix('Node').lower()
 
     The suffix is the name of the nearest ancestor (below InferType) that ends the class name.
     Declaring `type` explicitly skips inference.
 
     Shorthand:
-        `{<type>: payload}` is unwrapped to `payload` (`None` -> `{}`)
+        `{<type>: payload}`, with or without `type`, is unwrapped to `payload` (`None` -> `{}`)
             {"file": "a.py"}  ->  "a.py"
             {"stdin": None}   ->  {}
     """
@@ -26,7 +26,7 @@ class InferType(BaseModel):
     @classmethod
     def unwrap(cls, v):
         field = cls.model_fields.get("type")
-        if field and isinstance(v, Mapping) and list(v) == [field.default]:
+        if field and isinstance(v, Mapping) and v.keys() - {"type"} == {field.default}:
             return {} if v[field.default] is None else v[field.default]
         return v
 

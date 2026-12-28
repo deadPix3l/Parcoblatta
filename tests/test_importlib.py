@@ -1,11 +1,11 @@
 import pytest
 from pydantic import ValidationError
 
-from parcoblatta.flow.nodes import Transform
+from parcoblatta.flow.nodes import Node
 
 
 def run(config, content):
-    transform = Transform.members["importlib"].model_validate({"importlib": config})
+    transform = Node.members["importlib"].model_validate({"importlib": config})
     return list(transform(content))
 
 
@@ -27,7 +27,7 @@ def test_call(config, content, expected):
 
 
 def test_init_runs_once():
-    transform = Transform.members["importlib"].model_validate(
+    transform = Node.members["importlib"].model_validate(
         {"func": "itertools:count", "init": {}, "method": "__next__", "unpack": "args"}
     )
     assert [out for _ in range(3) for out in transform([])] == [0, 1, 2]
@@ -36,7 +36,7 @@ def test_init_runs_once():
 @pytest.mark.parametrize("func", ["json", "json:nope", "no_such_module:x"])
 def test_bad_func_fails_at_load(func):
     with pytest.raises(ValidationError):
-        Transform.members["importlib"].model_validate({"importlib": func})
+        Node.members["importlib"].model_validate({"importlib": func})
 
 
 def test_unpack_both_rejects_other_keys():

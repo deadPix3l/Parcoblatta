@@ -1,16 +1,34 @@
+import pytest
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from parcoblatta.flow.base import Sink, Source, Transform
+from parcoblatta.flow.base import Flow, Node
 from parcoblatta.main import app
 
 
 def test_list_nodes():
     result = CliRunner().invoke(app, ["flow", "--list-nodes"])
     assert result.exit_code == 0
-    for root in (Source, Transform, Sink):
-        for name, node in root.members.items():
-            assert name in result.output
-            assert node.__doc__, f"{name} has no description"
+    for name, node in Node.members.items():
+        assert name in result.output
+        assert node.__doc__, f"{name} has no description"
+
+
+def test_nodes_are_grouped_by_role():
+    source, transform, sink = ({n: c for n, c in Node.members.items() if c.can_be(r)} for r in ("source", "transform", "sink"))
+    assert source.keys() & sink.keys() == {"file", "kafka"}
+    assert not transform.keys() & (source.keys() | sink.keys())
+    assert source.keys() | transform.keys() | sink.keys() == Node.members.keys()
+
+
+@pytest.mark.parametrize("flow", [
+    "source: {grep: x}\nsink: {stdout: }",
+    "source: {text: a}\ntransform: {file: x}\nsink: {stdout: }",
+    "source: {text: a}\nsink: {stdin: }",
+])
+def test_node_in_wrong_role_fails_at_load(flow):
+    with pytest.raises(ValidationError):
+        Flow.model_validate_yaml(flow)
 
 
 def test_config_still_required():
