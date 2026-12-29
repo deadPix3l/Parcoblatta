@@ -174,7 +174,7 @@ def test_astgrep(repo):
     run(repo, [
         {"astgrep": {"pattern": "f($A)", "rewrite": {"new": "g($A)"}}},
         {"keep": "old"},
-        {"restore": {"name": "new"}},
+        {"restore": "new"},
     ], match="old")
     assert (repo / "a.py").read_text() == SOURCE.replace("f(1)", "g(1)")
 
