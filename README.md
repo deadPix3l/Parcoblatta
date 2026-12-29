@@ -1,5 +1,5 @@
 
-![Parcoblatta Logo](./doc/images/logo.png)
+![Parcoblatta Logo](https://raw.githubusercontent.com/deadPix3l/parcoblatta/master/doc/images/logo.png)
 
 # Parcoblatta
 - (n) A Pennsylvania Wood Cockroach
@@ -40,7 +40,7 @@ an ETL tool will almost certainly handle much higher throughput and have better 
 I'm not going to convince you to use something thats not right for you.
 
 For the longer rant, see [WHY.md](./WHY.md).
-For concrete examples, see [USES.md](./USES.md) or [examples/flow]()
+For concrete examples, see [USES.md](./USES.md) or [examples/flows_1.0](./examples/flows_1.0)
 
 ## What it is for
 
@@ -207,6 +207,28 @@ you can view the available nodes using:
 ```sh
 parcoblatta flow --list-nodes
 ```
+
+## When a record fails
+
+A record that fails, such as one with invalid JSON or an LLM request that ran out of retries, is logged and skipped, and the flow goes on. If anything failed, `parcoblatta flow` exits with status 1 at the end. Add `errors` to keep the failed records; it takes the same sinks as `sink`:
+
+```yaml
+source:
+  file: data/*.json
+
+transform:
+  - json: decode
+
+sink:
+  stdout:
+
+errors:
+  file: failed.jsonl
+```
+
+Each failure is `{node, error, content, meta}`, where `content` is what the failing step was given.
+
+If one step fails 10 times in a row, something bigger is probably wrong, such as an expired API key, and the flow stops. Set `max_consecutive_failures` to another number, or to `null` to never stop. An error in a source always stops the flow, except for a failed `http` request.
 
 ## Git history
 
