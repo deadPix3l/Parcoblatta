@@ -7,7 +7,7 @@ from pydantic import Field, PrivateAttr
 from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.list import AutoList
 from parcoblatta.utils.decorators import json_or_string
-from .base import Node
+from ..base import Node
 
 logger = logging.getLogger(__name__)
 

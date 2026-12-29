@@ -13,8 +13,8 @@ PLUGIN = Path(__file__).parent / "plugin.wat"
 
 
 def load(function, **config):
-    return Node.members["extism"].model_validate(
-        {"extism": {"wasm": PLUGIN, "function": function, **config}}
+    return Node.members["wasm"].model_validate(
+        {"wasm": {"path": PLUGIN, "function": function, **config}}
     )
 
 
@@ -88,4 +88,4 @@ def test_invalid_plugin_fails_at_load(tmp_path):
     bad = tmp_path / "bad.wasm"
     bad.write_bytes(b"not wasm")
     with pytest.raises(ValidationError, match="could not load"):
-        load("echo", wasm=bad)
+        load("echo", path=bad)

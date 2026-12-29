@@ -4,10 +4,9 @@ from typing import Literal
 
 from pydantic import Field, FilePath, model_validator
 
-from .base import Node
+from ..base import Node
 
-
-class ExtismNode(Node):
+class WasmNode(Node):
     """ call `function` in a sandboxed WASM plugin (https://extism.org) with each record's content
 
     Needs the `wasm` extra: `pip install parcoblatta[wasm]`.
@@ -19,7 +18,7 @@ class ExtismNode(Node):
     readable by the plugin. `max_pages` caps its memory, in 64 KiB pages.
     One plugin instance serves every record, so a plugin can keep state between them.
     """
-    wasm: FilePath
+    path: FilePath
     function: str
     config: dict[str, str] = Field(default_factory=dict)
     allowed_hosts: list[str] = Field(default_factory=list)
@@ -30,7 +29,7 @@ class ExtismNode(Node):
     @model_validator(mode="after")
     def _loads(self):
         if not self._plugin.function_exists(self.function):
-            raise ValueError(f"{self.wasm} has no function {self.function!r}")
+            raise ValueError(f"{self.path} has no function {self.function!r}")
         return self
 
     @cached_property
@@ -40,7 +39,7 @@ class ExtismNode(Node):
         except ImportError as e:
             raise ValueError("extism is not installed: install `parcoblatta[wasm]`") from e
         manifest = {
-            "wasm": [{"data": self.wasm.read_bytes()}],
+            "wasm": [{"data": self.path.read_bytes()}],
             "config": self.config,
             "allowed_hosts": self.allowed_hosts,
             "timeout_ms": self.timeout_ms,
@@ -51,7 +50,7 @@ class ExtismNode(Node):
             # functions=[]: don't expose host functions registered elsewhere in the process
             return extism.Plugin(manifest, wasi=True, functions=[])
         except extism.Error as e:
-            raise ValueError(f"could not load {self.wasm}: {e}") from e
+            raise ValueError(f"could not load {self.path}: {e}") from e
 
     def __call__(self, content):
         if not isinstance(content, (str, bytes)):

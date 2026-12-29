@@ -8,7 +8,7 @@ from tree_sitter import Language, Parser, Query, QueryCursor, QueryError
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
 from parcoblatta.flow.validators.list import AutoList
-from .base import Node
+from ..base import Node
 
 
 @cache

@@ -3,7 +3,7 @@ from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
-from .base import Node
+from ..base import Node
 
 class WindowNode(ScalarModel, Node):
     """ sliding windows of `size` records

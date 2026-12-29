@@ -3,7 +3,7 @@ import logging
 import subprocess
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Node
+from ..base import Node
 
 logger = logging.getLogger(__name__)
 

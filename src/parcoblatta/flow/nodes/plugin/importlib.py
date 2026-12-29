@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ImportString
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Node
+from ..base import Node
 
 
 class SignatureArgs(BaseModel):
