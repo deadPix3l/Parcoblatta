@@ -1,3 +1,5 @@
+from importlib.metadata import version
+
 import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
@@ -33,3 +35,9 @@ def test_node_in_wrong_role_fails_at_load(flow):
 
 def test_config_still_required():
     assert CliRunner().invoke(app, ["flow"]).exit_code == 2
+
+
+def test_version():
+    result = CliRunner().invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert result.output.strip() == f"parcoblatta {version('parcoblatta')}"
