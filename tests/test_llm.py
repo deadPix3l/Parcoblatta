@@ -56,8 +56,20 @@ def test_rejects_bad_template():
         LlmNode(prompt="{{ unclosed")
 
 
+def test_model_goes_in_spec():
+    t = llm(model="openai:gpt-4o", spec={"instructions": "terse"})
+    assert (t.spec.model, t.spec.instructions) == ("openai:gpt-4o", "terse")
+    assert llm().spec.model is None  # the default spec is not changed
+
+
+def test_rejects_two_models():
+    with pytest.raises(ValidationError, match="once"):
+        llm(model="openai:gpt-4o", spec={"model": "openai:gpt-4o-mini"})
+
+
 @pytest.mark.parametrize("yaml, expected", [
     ("llm: 'review {{ content }}'", LlmNode(prompt="review {{ content }}")),
+    ("llm: {model: 'openai:gpt-4o', prompt: hi}", LlmNode(spec={"model": "openai:gpt-4o"}, model="openai:gpt-4o", prompt="hi")),
     ("llm: {spec: {model: 'anthropic:claude-opus-5-5', instructions: terse}}",
      LlmNode(spec={"model": "anthropic:claude-opus-5-5", "instructions": "terse"})),
 ])
