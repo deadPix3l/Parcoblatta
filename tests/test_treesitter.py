@@ -11,9 +11,9 @@ SOURCE = "x = 1\n\ndef foo(a):\n    return a\n\nclass C:\n    def bar(self): pas
 
 def test_each_match_is_a_record():
     assert list(TreeSitterNode(query=FUNCS)(SOURCE)) == [
-        {"query": "inline:0", "pattern": 0, "text": "def foo(a):\n    return a", "line": 3,
+        {"query": "inline:0", "pattern": 0, "text": "def foo(a):\n    return a", "line": 3, "column": 1,
          "captures": {"function": "def foo(a):\n    return a", "name": "foo"}},
-        {"query": "inline:0", "pattern": 0, "text": "def bar(self): pass", "line": 7,
+        {"query": "inline:0", "pattern": 0, "text": "def bar(self): pass", "line": 7, "column": 5,
          "captures": {"function": "def bar(self): pass", "name": "bar"}},
     ]
 
