@@ -27,7 +27,7 @@ I noticed many of my prompts were vague "refactor the codebase", or employed a f
 - [COMPACTING]
 - "ive done the first batch of 10, would you like me to continue?"
 - "YES! I SAID DO ALL!"
-- "<thinking> the user is frustrated</thinking>"
+- "\<thinking\> the user is frustrated\</thinking\>"
 
 Ive come to the conclusion that the issue is one prompt doing the same thing 100 times in one session.
 Ive decided the answer is one prompt, templatized, sent 100 times with only the neccesary context, doing 1 thing, in 100 sessions.
