@@ -2,7 +2,7 @@ from itertools import batched
 from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Node
+from ..base import Node
 
 class LinesNode(ScalarModel, Node):
     """ split text into lines, or chunks of `n` lines

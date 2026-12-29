@@ -15,8 +15,7 @@ from pydantic import Field, model_validator
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
 from parcoblatta.flow.validators.list import AutoList
-from .base import Node
-
+from ..base import Node
 
 
 class RenderNode(TextFileScalarModel, Node):

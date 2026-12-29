@@ -5,7 +5,7 @@ from pydantic import Field, ConfigDict
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.validators.list import AutoList
 from parcoblatta.flow.record import Record
-from .base import Node
+from ..base import Node
 
 import httpx
 

@@ -16,7 +16,7 @@ from pydantic_ai.agent import AgentSpec
 
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
-from .base import Node
+from ..base import Node
 
 logger = logging.getLogger(__name__)
 
