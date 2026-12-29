@@ -131,6 +131,18 @@ sink:
     meta: true
 ```
 
+Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
+
+```yaml
+source:
+  http:
+    url: !env EVENTS_URL
+    headers:
+      Authorization: !env "Bearer {env: API_KEY}"
+```
+
+`--dry-run` prints the resolved values, secrets included.
+
 More flows are in [examples/flows_1.0](./examples/flows_1.0).
 
 ## Nodes
