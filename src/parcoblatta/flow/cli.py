@@ -4,7 +4,6 @@ from typing import Annotated
 
 import typer
 from rich.console import Console
-from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
@@ -14,21 +13,20 @@ logger = logging.getLogger(__name__)
 app = typer.Typer()
 
 def _list_nodes(value: bool) -> None:
-    """ print every node with the first line of its docstring, in panels like `--help` """
+    """ print a table of every node: the roles it can take and the first line of its docstring """
     if not value:
         return
-    console = Console()
-    width = max(len(name) for name in Node.members)
-    for title, role in (("Sources", "source"), ("Transforms", "transform"), ("Sinks", "sink")):
-        table = Table(box=None, show_header=False, expand=True)
-        table.add_column(style="bold cyan", no_wrap=True, width=width)
-        table.add_column(ratio=1)
-        for name, node in Node.members.items():
-            if not node.can_be(role):
-                continue
-            # Text: descriptions may contain `[...]`, which rich would read as markup
-            table.add_row(name, Text((node.__doc__ or "").strip().partition("\n")[0]))
-        console.print(Panel(table, title=title, title_align="left", border_style="dim"))
+    roles = ("source", "transform", "sink")
+    table = Table(border_style="dim", row_styles=["", "dim"])
+    table.add_column("name", style="bold cyan", no_wrap=True)
+    for role in roles:
+        table.add_column(role, justify="center", no_wrap=True)
+    table.add_column("description")
+    for name, node in Node.members.items():
+        # Text: descriptions may contain `[...]`, which rich would read as markup
+        description = Text((node.__doc__ or "").strip().partition("\n")[0])
+        table.add_row(name, *("✓" if node.can_be(role) else "" for role in roles), description)
+    Console().print(table)
     raise typer.Exit()
 
 @app.command()
