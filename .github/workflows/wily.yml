@@ -12,7 +12,7 @@ jobs:
       value: ${{ steps.wily-rank.outputs.value }}
     steps:
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: pip install wily
       - run: wily clean
       - run: wily build .

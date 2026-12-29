@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4 # DO NOT FORGET, or it cant find the action
+      - uses: actions/checkout@v7 # DO NOT FORGET, or it cant find the action
       - uses: ./.github/actions/create-badge
         with:
           label: Ruff
@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4 # DO NOT FORGET, or it cant find the action
+      - uses: actions/checkout@v7 # DO NOT FORGET, or it cant find the action
       - uses: ./.github/actions/create-badge
         with:
           label: Wily
