@@ -13,6 +13,7 @@ from .io.file import *
 from .io.sink import *
 from .io.stdio import *
 from .metadata.meta import *
+from .network.git import *
 from .network.github import *
 from .network.http import *
 from .network.kafka import *
