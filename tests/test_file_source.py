@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import FileSource
+from parcoblatta.flow.nodes import FileNode
 from parcoblatta.flow.base_models.textfile import expand_paths
 from parcoblatta.flow.record import Record
 
@@ -72,7 +72,7 @@ def test_read_yields_file_and_content(tree):
 
 
 def test_read_is_lazy(tree):
-    records = FileSource(path=["a.py", "b.txt"]).read()
+    records = FileNode(path=["a.py", "b.txt"]).read()
     (tree / "b.txt").write_text("changed")
     assert [r.content for r in records] == ["a.py", "changed"]
 
@@ -80,14 +80,14 @@ def test_read_is_lazy(tree):
 def test_binary_skipped_by_default(tree, caplog):
     (tree / "blob.bin").write_bytes(b"\xff\xfe\x00")
     with caplog.at_level("DEBUG"):
-        records = list(FileSource(path=["a.py", "blob.bin"]).read())
+        records = list(FileNode(path=["a.py", "blob.bin"]).read())
     assert [r.meta["file"] for r in records] == [Path("a.py")]
     assert "skipping binary file blob.bin" in caplog.text
 
 
 def test_binary_included_as_bytes(tree):
     (tree / "blob.bin").write_bytes(b"\xff\xfe\x00")
-    records = list(FileSource(path=["a.py", "blob.bin"], binary=True).read())
+    records = list(FileNode(path=["a.py", "blob.bin"], binary=True).read())
     assert [r.content for r in records] == ["a.py", b"\xff\xfe\x00"]
 
 

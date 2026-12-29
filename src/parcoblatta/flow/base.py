@@ -3,29 +3,20 @@ from __future__ import annotations
 import logging
 from contextlib import ExitStack
 from itertools import chain
-from typing import Any, Iterable
-from pydantic import Field
+from typing import Annotated, Any, Iterable
+from pydantic import BeforeValidator, Field, model_validator
 
 from parcoblatta.flow.base_models.yaml import YamlModel
-from parcoblatta.flow.validators import build_union_list
-# importing nodes registers every Source/Transform/Sink subclass
-from parcoblatta.flow.nodes import (
-    Source,
-    Transform,
-    Sink,
-)
+from parcoblatta.flow.validators.node import flow_section
+# importing nodes registers every Node subclass
+from parcoblatta.flow.nodes import Node
 
 logger = logging.getLogger(__name__)
 
-Sources = build_union_list(Source)
-Transforms = build_union_list(Transform)
-Sinks = build_union_list(Sink)
-
 class Flow(YamlModel):
-    source:     Sources
-    context:    Sources     = Field(default_factory=list)
-    transform:  Transforms  = Field(default_factory=list)
-    sink:       Sinks
+    source:     flow_section("source")
+    transform:  flow_section("transform") = Field(default_factory=list)
+    sink:       flow_section("sink")
 
     def _stream(self) -> Iterable[Any]:
         return chain.from_iterable(s.read() for s in self.source)

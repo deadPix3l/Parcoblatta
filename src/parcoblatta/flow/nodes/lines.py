@@ -2,9 +2,9 @@ from itertools import batched
 from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
-class LinesTransform(ScalarModel, Transform):
+class LinesNode(ScalarModel, Node):
     """ split text into lines, or chunks of `n` lines
 
     `"a\\nb\\nc"` with n=2 -> `"a\\nb"`, `"c"` """

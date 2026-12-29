@@ -3,10 +3,10 @@ from dataclasses import replace
 from pydantic import field_validator
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 
-class KeepTransform(ScalarModel, Transform):
+class KeepNode(ScalarModel, Node):
     """ save each record's content in its meta as `name`; the content itself is unchanged
 
     Later `render` and `llm` templates see it as `meta.<name>`. An existing `name` is overwritten;
@@ -25,14 +25,14 @@ class KeepTransform(ScalarModel, Transform):
         yield replace(record, meta={**record.meta, self.name: record.content})
 
 
-class DropTransform(KeepTransform):
+class DropNode(KeepNode):
     """ delete `name` from record.meta; the content itself is unchanged """
 
     def transform_record(self, record):
         yield replace(record, meta={k:v for k,v in record.meta.items() if k != self.name})
 
 
-class RestoreTransform(KeepTransform):
+class RestoreNode(KeepNode):
     """ restore `record.content` from `record.meta.name`; previous content is lost """
 
     def transform_record(self, record):

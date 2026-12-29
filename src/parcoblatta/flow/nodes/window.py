@@ -3,9 +3,9 @@ from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
-from .base import Transform
+from .base import Node
 
-class WindowTransform(ScalarModel, Transform):
+class WindowNode(ScalarModel, Node):
     """ sliding windows of `size` records
 
     `[a, b, c, d, e]` with size 3, step 1 -> `[a, b, c], [b, c, d], [c, d, e]`

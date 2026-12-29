@@ -7,7 +7,7 @@ import jq
 from pydantic import PlainSerializer, PlainValidator, WithJsonSchema
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 
 def _compile(v, info):
@@ -25,7 +25,7 @@ JqProgram = Annotated[
 ]
 
 
-class JqTransform(ScalarModel, Transform):
+class JqNode(ScalarModel, Node):
     """ run `filter` on each record's content; every value it outputs becomes a record
 
     `str` content is parsed as JSON text: several values in one string (e.g. JSON Lines)

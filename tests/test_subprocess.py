@@ -1,12 +1,12 @@
 import pytest
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import SubprocessTransform
+from parcoblatta.flow.nodes import SubprocessNode
 from parcoblatta.flow.record import Record
 
 
 def run(command, content):
-    return list(SubprocessTransform(command=command)(content))
+    return list(SubprocessNode(command=command)(content))
 
 
 @pytest.mark.parametrize("command, content, expected", [
@@ -37,7 +37,7 @@ def test_command_that_ignores_stdin():
 
 
 def test_keeps_meta():
-    stream = SubprocessTransform(command="cat").stream([Record("a", {"file": "a.py"})])
+    stream = SubprocessNode(command="cat").stream([Record("a", {"file": "a.py"})])
     assert list(stream) == [Record("a", {"file": "a.py"})]
 
 

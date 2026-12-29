@@ -1,7 +1,7 @@
 import pytest
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import StdoutSink, TextSource
+from parcoblatta.flow.nodes import StdoutNode, TextNode
 from parcoblatta.flow.record import Record
 
 
@@ -37,17 +37,17 @@ def test_one_record_at_a_time(monkeypatch):
             log.append(f"read {x}")
             yield Record(x)
 
-    monkeypatch.setattr(TextSource, "read", read)
-    monkeypatch.setattr(StdoutSink, "write", lambda self, r: log.append(f"write {r}"))
+    monkeypatch.setattr(TextNode, "read", read)
+    monkeypatch.setattr(StdoutNode, "write", lambda self, r: log.append(f"write {r}"))
     run("source: {text: [a, b]}\nsink: {stdout: }\n")
     assert log == ["read a", "write a", "read b", "write b"]
 
 
 def test_sinks_closed_even_on_error(monkeypatch):
     events = []
-    monkeypatch.setattr(StdoutSink, "__enter__", lambda self: events.append("open") or self)
-    monkeypatch.setattr(StdoutSink, "__exit__", lambda self, *exc: events.append("close"))
-    monkeypatch.setattr(StdoutSink, "write", lambda self, r: 1 / 0)
+    monkeypatch.setattr(StdoutNode, "__enter__", lambda self: events.append("open") or self)
+    monkeypatch.setattr(StdoutNode, "__exit__", lambda self, *exc: events.append("close"))
+    monkeypatch.setattr(StdoutNode, "write", lambda self, r: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         run("source: {text: [a]}\nsink: {stdout: }\n")
     assert events == ["open", "close"]

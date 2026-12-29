@@ -2,10 +2,10 @@ import json
 from typing import Literal
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 
-class JsonTransform(ScalarModel, Transform):
+class JsonNode(ScalarModel, Node):
     """ `decode` JSON text into data, or `encode` data as JSON text
 
     Invalid JSON raises `ValueError`. When encoding, values that aren't JSON types

@@ -16,12 +16,12 @@ from pydantic_ai.agent import AgentSpec
 
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
-from .base import Transform
+from .base import Node
 
 logger = logging.getLogger(__name__)
 
 
-class LlmTransform(ScalarModel, Transform):
+class LlmNode(ScalarModel, Node):
     """ send each record to a model; the reply text becomes the content
 
     `prompt` is jinja templates that see `content` and `meta`: inline text, or `{file: ...}`

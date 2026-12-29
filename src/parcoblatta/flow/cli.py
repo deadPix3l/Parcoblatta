@@ -1,4 +1,4 @@
-from .base import Flow, Source, Transform, Sink
+from .base import Flow, Node
 from typing import Annotated
 from pathlib import Path
 
@@ -18,12 +18,14 @@ def _list_nodes(value: bool) -> None:
     if not value:
         return
     console = Console()
-    width = max(len(name) for root in (Source, Transform, Sink) for name in root.members)
-    for title, root in (("Sources", Source), ("Transforms", Transform), ("Sinks", Sink)):
+    width = max(len(name) for name in Node.members)
+    for title, role in (("Sources", "source"), ("Transforms", "transform"), ("Sinks", "sink")):
         table = Table(box=None, show_header=False, expand=True)
         table.add_column(style="bold cyan", no_wrap=True, width=width)
         table.add_column(ratio=1)
-        for name, node in root.members.items():
+        for name, node in Node.members.items():
+            if not node.can_be(role):
+                continue
             # Text: descriptions may contain `[...]`, which rich would read as markup
             table.add_row(name, Text((node.__doc__ or "").strip().partition("\n")[0]))
         console.print(Panel(table, title=title, title_align="left", border_style="dim"))

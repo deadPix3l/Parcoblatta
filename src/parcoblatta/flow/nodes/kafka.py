@@ -1,20 +1,36 @@
 import logging
+from typing import Self
 
-from confluent_kafka import Consumer, KafkaError, KafkaException
-from pydantic import Field
+from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
+from pydantic import Field, PrivateAttr
 
 from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.list import AutoList
-from .base import Source
+from parcoblatta.utils.decorators import json_or_string
+from .base import Node
 
 logger = logging.getLogger(__name__)
 
-class KafkaSource(Source):
-    """ consume `topic` until interrupted; yields `Record(value, {"topic", "partition", "offset", "key"})`; values that aren't UTF-8 stay `bytes` """
+def _log_delivery(err, msg) -> None:
+    if err is not None:
+        logger.error("delivery to %s failed: %s", msg.topic(), err)
+    else:
+        logger.debug("delivered to %s[%s]@%s", msg.topic(), msg.partition(), msg.offset())
+
+class KafkaNode(Node):
+    """ consume `topic` until interrupted, or produce each record to every `topic`
+
+    Source: yields `Record(value, {"topic", "partition", "offset", "key"})`; values that aren't
+    UTF-8 stay `bytes`. Uses `group_id` and `offset_reset`.
+
+    Sink: non-`str` content is sent as JSON. Uses `client_id`.
+    """
     bootstrap_servers: AutoList[str] = Field(default_factory=lambda: ["kafka:9092"])
     topic: AutoList[str]
     group_id: str = "parcoblatta"
     offset_reset: str = "earliest"
+    client_id: str = "parcoblatta"
+    _producer: Producer | None = PrivateAttr(default=None)
 
     def read(self):
         consumer = Consumer({
@@ -48,3 +64,22 @@ class KafkaSource(Source):
         finally:
             logger.info("closing consumer for %s", self.topic)
             consumer.close()
+
+    def __enter__(self) -> Self:
+        self._producer = Producer({
+            "bootstrap.servers": ",".join(self.bootstrap_servers),
+            "client.id": self.client_id,
+        })
+        logger.info("producing to %s on %s", self.topic, self.bootstrap_servers)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        if self._producer is not None:
+            self._producer.flush()
+            self._producer = None
+
+    @json_or_string
+    def write(self, record: str) -> None:
+        for topic in self.topic:
+            self._producer.produce(topic, value=record.encode("utf-8"), on_delivery=_log_delivery)
+        self._producer.poll(0)

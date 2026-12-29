@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ImportString
 
 from parcoblatta.flow.base_models import ScalarModel
-from .base import Transform
+from .base import Node
 
 
 class SignatureArgs(BaseModel):
@@ -15,7 +15,7 @@ class SignatureArgs(BaseModel):
     kwargs: dict[str, Any] = Field(default_factory=dict)
 
 
-class ImportlibTransform(ScalarModel, Transform):
+class ImportlibNode(ScalarModel, Node):
     """ import `func` (`package.module:name`) and call it with each record's content
 
     WARNING:

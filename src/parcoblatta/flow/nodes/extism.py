@@ -4,10 +4,10 @@ from typing import Literal
 
 from pydantic import Field, FilePath, model_validator
 
-from .base import Transform
+from .base import Node
 
 
-class ExtismTransform(Transform):
+class ExtismNode(Node):
     """ call `function` in a sandboxed WASM plugin (https://extism.org) with each record's content
 
     Needs the `wasm` extra: `pip install parcoblatta[wasm]`.
