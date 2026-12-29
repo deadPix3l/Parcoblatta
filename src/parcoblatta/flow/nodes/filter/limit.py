@@ -12,17 +12,26 @@ import logging
 logger = logging.getLogger(__name__)
 
 class LimitNode(ScalarModel, Node):
-    """ stop iterating after at max `count` events """
+    """ stop iterating after at max `count` events
+
+    With `drain: true`, the rest are still read and discarded, so an earlier `sink` gets every
+    record. Earlier steps (e.g. `llm`) run on all of them, and an endless source never finishes.
+    """
 
     count: int = Field(ge=0)
     start: int = Field(default=0, ge=0)
+    drain: bool = False
 
     def stream(self, records):
-        return islice(
+        records = iter(records)
+        yield from islice(
             records,
             self.start,
             self.count + self.start
         )
+        if self.drain:
+            for _ in records:
+                pass
 
 class RateLimitNode(ScalarModel, Node):
     """ slow down events to prevent timeouts or errors """
