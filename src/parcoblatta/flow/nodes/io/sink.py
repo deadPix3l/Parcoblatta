@@ -1,8 +1,7 @@
 from contextlib import ExitStack
 
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
-from parcoblatta.flow.validators.node import flow_section
 from ..base import Node
 
 
@@ -11,7 +10,10 @@ class SinkNode(Node):
 
     Takes the same value as a flow's `sink` section: `sink: {file: out.txt}`
     """
-    sink: flow_section("sink")
+    # build the schema on first use, once every sink is registered
+    model_config = ConfigDict(defer_build=True)
+
+    sink: Node.section("sink")
 
     @model_validator(mode="before")
     @classmethod

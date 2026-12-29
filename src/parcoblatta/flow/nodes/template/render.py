@@ -1,20 +1,19 @@
 from dataclasses import replace
 from functools import cached_property
-from pathlib import Path
 
 from jinja2 import (
     Environment,
     FileSystemLoader,
-    Undefined,
     StrictUndefined,
     Template,
     TemplateError,
+    Undefined,
 )
-from pydantic import Field, model_validator
+from pydantic import model_validator
 
-from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
+from parcoblatta.flow.base_models import TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
-from parcoblatta.flow.validators.list import AutoList
+
 from ..base import Node
 
 

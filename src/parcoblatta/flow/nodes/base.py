@@ -1,13 +1,13 @@
-import sys
-from collections.abc import Iterable, Iterator, Mapping
-from dataclasses import replace
-from typing import Literal, ClassVar, Union
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, replace
+from typing import Annotated, ClassVar, Literal, Union
 
-from pydantic import ConfigDict, model_validator
+from pydantic import BeforeValidator, ConfigDict, Field
 
 from parcoblatta.flow.base_models import InferType, Registry
 from parcoblatta.flow.record import Record
-from parcoblatta.utils.decorators import json_or_string
+from parcoblatta.flow.validators.dict import add_type_to_dict, explode_to_single_key_dicts
+
 
 class Node(InferType, Registry):
     """ one step of a flow; the methods a subclass overrides decide where it can be used (see `roles`) """
@@ -23,6 +23,11 @@ class Node(InferType, Registry):
     @classmethod
     def node_union(cls, role: str):
         return Union[tuple(node for node in cls.members.values() if node.can_be(role))]
+
+    @classmethod
+    def section(cls, role: str):
+        """ field type for a list of `role` nodes """
+        return Annotated[list, _Section(role), BeforeValidator(explode_to_single_key_dicts)]
 
     @classmethod
     def can_be(
@@ -69,3 +74,15 @@ class Node(InferType, Registry):
         for record in records:
             yield from self.transform_record(record)
 
+
+@dataclass(frozen=True)
+class _Section:
+    """ looks up the node union when pydantic builds the schema, not when the field is declared """
+    role: str
+
+    def __get_pydantic_core_schema__(self, source, handler):
+        return handler(list[Annotated[
+            Node.node_union(self.role),
+            Field(discriminator="type"),
+            BeforeValidator(add_type_to_dict),
+        ]])

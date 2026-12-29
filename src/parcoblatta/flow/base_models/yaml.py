@@ -2,10 +2,12 @@ import os
 import re
 from functools import partial
 from itertools import chain
+from pathlib import Path
 from typing import IO, Self
+
 import yaml
 from pydantic import BaseModel
-from pathlib import Path
+
 
 class FlowLoader(yaml.SafeLoader):
     """ SafeLoader plus `!env` (environment variables, as strings) and `!include` (other YAML files)

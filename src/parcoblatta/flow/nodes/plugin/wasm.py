@@ -6,6 +6,7 @@ from pydantic import Field, FilePath, model_validator
 
 from ..base import Node
 
+
 class WasmNode(Node):
     """ call `function` in a sandboxed WASM plugin (https://extism.org) with each record's content
 

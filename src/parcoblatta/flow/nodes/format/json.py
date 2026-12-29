@@ -2,6 +2,7 @@ import json
 from typing import Literal
 
 from parcoblatta.flow.base_models import ScalarModel
+
 from ..base import Node
 
 

@@ -5,10 +5,10 @@ from functools import cached_property
 from jinja2 import (
     Environment,
     FileSystemLoader,
-    Undefined,
     StrictUndefined,
     Template,
     TemplateError,
+    Undefined,
 )
 from pydantic import model_validator
 from pydantic_ai import Agent
@@ -16,6 +16,7 @@ from pydantic_ai.agent import AgentSpec
 
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
+
 from ..base import Node
 
 logger = logging.getLogger(__name__)

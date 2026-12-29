@@ -3,6 +3,7 @@ from dataclasses import replace
 from pydantic import field_validator
 
 from parcoblatta.flow.base_models import ScalarModel
+
 from ..base import Node
 
 

@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 from typing import ClassVar
+
 from pydantic import BaseModel, model_validator
+
 
 class ScalarModel(BaseModel):
     """ Allows certain types to set a default field if provided a single value

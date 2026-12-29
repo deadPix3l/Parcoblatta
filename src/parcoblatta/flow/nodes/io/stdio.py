@@ -1,6 +1,8 @@
-from ..base import Node
 from parcoblatta.flow.record import Record
 from parcoblatta.utils.decorators import json_or_string
+
+from ..base import Node
+
 
 class StdoutNode(Node):
     """ print each record; non-`str` content is written as JSON """

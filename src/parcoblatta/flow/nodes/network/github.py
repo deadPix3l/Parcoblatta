@@ -8,6 +8,7 @@ from pydantic import Field
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.list import AutoList
+
 from ..base import Node
 from ..io.file import FileNode
 

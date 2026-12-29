@@ -4,6 +4,7 @@ from functools import cache
 from pydantic import Field, model_validator
 
 from parcoblatta.flow.base_models import ScalarModel
+
 from ..base import Node
 
 
