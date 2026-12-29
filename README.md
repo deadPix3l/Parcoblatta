@@ -143,6 +143,19 @@ source:
 
 `--dry-run` prints the resolved values, secrets included.
 
+Use `!include` to put another YAML file's contents in place of a value. The path is relative to the file it is written in, and a list included inside a list becomes part of that list:
+
+```yaml
+source: !include sources/python.yml
+
+transform:
+  - !include shared_steps.yml
+  - limit: 10
+
+sink:
+  stdout:
+```
+
 More flows are in [examples/flows_1.0](./examples/flows_1.0).
 
 ## Nodes
