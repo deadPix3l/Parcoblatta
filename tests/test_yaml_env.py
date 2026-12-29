@@ -1,5 +1,5 @@
 import pytest
-import yaml
+from ruamel.yaml.error import YAMLError
 
 from parcoblatta.flow import Flow
 
@@ -16,7 +16,7 @@ def test_env(monkeypatch):
 
 def test_env_unset(monkeypatch):
     monkeypatch.delenv("PB_TEXT", raising=False)
-    with pytest.raises(yaml.YAMLError, match="'PB_TEXT' is not set"):
+    with pytest.raises(YAMLError, match="'PB_TEXT' is not set"):
         Flow.model_validate_yaml("source: {text: !env PB_TEXT}\nsink: {stdout: }\n")
 
 
@@ -35,5 +35,5 @@ def test_env_partial(monkeypatch, value, expected):
 
 def test_env_partial_unset(monkeypatch):
     monkeypatch.delenv("PB_KEY", raising=False)
-    with pytest.raises(yaml.YAMLError, match="'PB_KEY' is not set"):
+    with pytest.raises(YAMLError, match="'PB_KEY' is not set"):
         Flow.model_validate_yaml('source: {text: !env "Bearer {env: PB_KEY}"}\nsink: {stdout: }\n')

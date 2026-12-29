@@ -1,5 +1,5 @@
 import pytest
-import yaml
+from ruamel.yaml.error import YAMLError
 
 from parcoblatta.flow import Flow
 
@@ -33,6 +33,22 @@ def test_included_list_is_spliced(tmp_path):
     assert [t.type for t in flow.transform] == ["lines", "json", "lines", "limit"]
 
 
+def test_included_mapping_is_merged(tmp_path):
+    flow = load(
+        tmp_path,
+        flow="<<: !include sub/base.yml\nsink: {stdout: }\n",
+        sub__base="source: !include source.yml\nsink: {file: out.txt}\n",
+        sub__source="text: a\n",
+    )
+    assert [r.content for r in flow.source[0].read()] == ["a"]
+    assert [s.type for s in flow.sink] == ["stdout"]
+
+
+def test_include_empty_file(tmp_path):
+    flow = load(tmp_path, flow="source: {text: a}\nsink: {stdout: !include empty.yml}\n", empty="")
+    assert flow.sink[0].type == "stdout"
+
+
 def test_include_from_string_is_relative_to_cwd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "sink.yml").write_text("stdout:\n")
@@ -44,5 +60,5 @@ def test_include_from_string_is_relative_to_cwd(tmp_path, monkeypatch):
     ("!include nope.yml", "cannot include .*nope.yml.*No such file"),
 ])
 def test_bad_include(tmp_path, included, error):
-    with pytest.raises(yaml.YAMLError, match=error):
+    with pytest.raises(YAMLError, match=error):
         load(tmp_path, flow="source: !include a.yml\nsink: {stdout: }\n", a=included)
