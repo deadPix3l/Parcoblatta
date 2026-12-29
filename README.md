@@ -1,21 +1,21 @@
-# Parcoblatta
 
 ![Parcoblatta Logo](./doc/images/logo.png)
 
+# Parcoblatta
 - (n) A Pennsylvania Wood Cockroach
 - (n) A not so obvious and definitely over-reaching pun (tree(sitter) + roach (Kafka's "The Metamorphosis"))
 - (this) a structural code search tool for kicking off focused pipelines
 
-Parcoblatta started as a treesitter-kafka connector, and then you were forced to use an external tool to take over.
-It has evolved into so much more, however, this simple flow is still very much supported, and even encouraged to
-take advantage of advanced features not available here.
 
+> [!important]
+> Don't do 100 things in 1 bloated session, do 1 thing in 100 focused sessions
 
-The new Parcoblatta contains a myriad of sources, sinks, transforms, and even a plugin system to support custom behavior, either in python, or any WASM supported language!
+> [!caution]
+> This is a quality tool, not an efficiency one. Sending the same prompt 100 times is NOT token efficient!
+> Tokens are cheap enough, but if you're worried about it, look elsewhere, this can get expensive on large flows.
+> Prefer non-AI steps or local models for large flows
 
-I still dont claim this to be perfect. If you find a bug, or want a new source/sink/transform implemented, please open an issue, or even better a PR! Contributions extremely welcome. (although slop will be rejected!)
-
-# Purpose
+## Purpose
 
 I noticed many of my prompts were vague "refactor the codebase", or employed a for-each statement "for each function, do ...", which usually led to:
 - "finding files"
@@ -272,6 +272,17 @@ Both are just ways to keep Parcoblatta from becoming a giant swiss-army-knife to
 ## Writing queries
 
 The examples have a few Python queries to get started. The real power begins when you write your own.
+
+## History
+Parcoblatta started as a treesitter-kafka connector, and then you were forced to use an external tool to take over.
+The intent was to gain fast leverage of the large ecosystem of tooling, and use redpanda-connect to connect to LLMs.
+It has evolved into so much more, however, this simple flow is still very much supported, and even encouraged to
+take advantage of advanced features not available here.
+
+The new Parcoblatta contains a myriad of sources, sinks, transforms, and even a plugin system to support custom behavior, either in python, or any WASM supported language!
+
+I still dont claim this to be perfect. If you find a bug, or want a new source/sink/transform implemented, please open an issue, or even better a PR! Contributions extremely welcome. (although slop will be rejected!)
+
 
 Only the Python grammar is installed by default. For another language, install its `tree-sitter-<language>` package and set `language`.
 
