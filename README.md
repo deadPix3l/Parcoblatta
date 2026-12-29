@@ -53,9 +53,9 @@ read the repo, find all the places where this pattern happens, and then...
 into this:
 
 ```text
-source (files, GitHub, HTTP, Kafka, stdin)
-  -> transforms (Tree-sitter, grep, jq, templates, shell commands, LLMs)
-  -> sinks (files, stdout, Kafka)
+source (files, git, GitHub, HTTP, Kafka, stdin)
+  -> transforms (Tree-sitter, ast-grep, grep, jq, templates, shell commands, HTTP, LLMs)
+  -> sinks (files, patches, stdout, HTTP, Kafka)
 ```
 
 It is especially useful when the downstream worker is an AI coding agent. Agents are much better when the task is already boxed in:
@@ -74,6 +74,7 @@ Tree-sitter chooses the scope. Parcoblatta packages it. The agent, script, or hu
 ```bash
 pip install parcoblatta
 pip install parcoblatta[wasm] # if loading plugins using the `extism` transform
+pip install parcoblatta[astgrep] # for the `astgrep` transform
 ```
 
 Requires Python 3.12+.
@@ -160,6 +161,19 @@ transform:
   - filter: content.line > 100 and "test" not in meta.file | string
 ```
 
+Use `if` to run different transforms on different records. Without `else`, records that don't meet the condition pass through unchanged:
+
+```yaml
+transform:
+  - treesitter: (function_definition) @function
+  - if:
+      condition: content.text | length > 2000
+      then:
+        - llm: {model: anthropic:claude-opus-5-5}
+      else:
+        - llm: {model: anthropic:claude-haiku-5-5}
+```
+
 Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
 
 ```yaml
@@ -192,6 +206,52 @@ More flows are in [examples/flows_1.0](./examples/flows_1.0).
 you can view the available nodes using:
 ```sh
 parcoblatta flow --list-nodes
+```
+
+## Git history
+
+The `git` source reads a local repo or a URL. It yields the files at `ref`, or with `output: commits`, its history:
+
+```yaml
+source:
+  git:
+    repo: .
+    output: commits
+    ref: main..HEAD
+
+transform:
+  - render: |
+      Review this commit: {{ content.message }}
+
+      {{ content.patch }}
+
+sink:
+  stdout:
+```
+
+## Patches
+
+The `diff` sink turns changes into a patch for `git apply`. The content is the new text; `match` names the meta key that holds the part of the file it replaces (leave it out to replace the whole file):
+
+```yaml
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter: (function_definition) @function
+  - keep: old
+  - llm:
+      model: anthropic:claude-opus-5-5
+      prompt: |
+        Add a docstring to this function. Reply with only the code, no code fence,
+        and keep the indentation as it is.
+
+        {{ content.text }}
+
+sink:
+  diff:
+    path: changes.patch
+    match: old
 ```
 
 ## Prompts and LLMs
@@ -234,6 +294,37 @@ sink:
 ```
 
 `model` is a [pydantic-ai](https://ai.pydantic.dev/) `provider:model` name. OpenAI and Anthropic support is installed by default. API keys come from the provider's usual environment variable, such as `OPENAI_API_KEY`. Each record is one request, so narrow the source before pointing this at a big repo.
+
+To get data instead of text, give `spec` an `output_schema` (a JSON Schema). The reply becomes the content as a dict, so later steps can use its fields:
+
+```yaml
+source:
+  file: src/**/*.py
+
+transform:
+  - treesitter: (function_definition) @function
+  - keep: function
+  - llm:
+      model: openai:gpt-4o
+      prompt: |
+        Review this function for bugs.
+
+        {{ content.text }}
+      spec:
+        output_schema:
+          type: object
+          properties:
+            severity: {type: string, enum: [none, low, high]}
+            summary: {type: string}
+          required: [severity, summary]
+  - filter: content.severity == "high"
+  - render: "{{ meta.file }}:{{ meta.function.line }} {{ content.summary }}"
+
+sink:
+  stdout:
+```
+
+The reply replaces the content, so `keep` saves the function for the last step.
 
 ## Kafka
 
