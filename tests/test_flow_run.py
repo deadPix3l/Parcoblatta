@@ -1,6 +1,7 @@
 import pytest
 
 from parcoblatta.flow.base import Flow
+from parcoblatta.flow.failures import FlowStopped
 from parcoblatta.flow.nodes import StdoutNode, TextNode
 from parcoblatta.flow.record import Record
 
@@ -48,8 +49,8 @@ def test_sinks_closed_even_on_error(monkeypatch):
     monkeypatch.setattr(StdoutNode, "__enter__", lambda self: events.append("open") or self)
     monkeypatch.setattr(StdoutNode, "__exit__", lambda self, *exc: events.append("close"))
     monkeypatch.setattr(StdoutNode, "write", lambda self, r: 1 / 0)
-    with pytest.raises(ZeroDivisionError):
-        run("source: {text: [a]}\nsink: {stdout: }\n")
+    with pytest.raises(FlowStopped):
+        run("source: {text: [a]}\nsink: {stdout: }\nmax_consecutive_failures: 1\n")
     assert events == ["open", "close"]
 
 

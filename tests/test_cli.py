@@ -18,8 +18,9 @@ def test_list_nodes():
 
 def test_nodes_are_grouped_by_role():
     source, transform, sink = ({n: c for n, c in Node.members.items() if c.can_be(r)} for r in ("source", "transform", "sink"))
-    assert source.keys() & sink.keys() == {"file", "kafka"}
-    assert not transform.keys() & (source.keys() | sink.keys())
+    assert source.keys() & sink.keys() == {"file", "http", "kafka", "importlib"}
+    assert transform.keys() & source.keys() == {"http", "importlib"}
+    assert transform.keys() & sink.keys() == {"http", "importlib", "subprocess", "wasm"}
     assert source.keys() | transform.keys() | sink.keys() == Node.members.keys()
 
 

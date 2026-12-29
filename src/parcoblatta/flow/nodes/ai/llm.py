@@ -28,11 +28,13 @@ class LlmNode(ScalarModel, Node):
     `prompt` is jinja templates that see `content` and `meta`: inline text, or `{file: ...}`
     for template files (like `render`). Each template is a separate request and gives its own
     record. Without `prompt`, the content is sent as is (non-`str` content as its `str()`).
-    `spec` is a pydantic-ai agent spec, e.g. `{model: ..., instructions: ...}`. `model` is a
-    `provider:model` name, e.g. `anthropic:claude-opus-5-5`, `openai:gpt-4o`, `ollama:llama3`;
-    the provider's API key comes from its usual environment variable (`ANTHROPIC_API_KEY`, ...).
+    `model` is a `provider:model` name, e.g. `anthropic:claude-opus-5-5`, `openai:gpt-4o`,
+    `ollama:llama3`; the provider's API key comes from its usual environment variable
+    (`ANTHROPIC_API_KEY`, ...). `spec` is a pydantic-ai agent spec for anything else, e.g.
+    `{instructions: ...}`; it can also hold the `model`.
     """
     prompt: TextFileScalarModel | None = None
+    model: str | None = None
     spec: AgentSpec = AgentSpec()
     keep_prompts: bool = False
     strict: bool = True
@@ -43,6 +45,14 @@ class LlmNode(ScalarModel, Node):
             self._templates
         except (OSError, TemplateError) as e:
             raise ValueError(f"bad prompt template: {e}") from e
+        return self
+
+    @model_validator(mode="after")
+    def _model_goes_in_spec(self):
+        if self.model is not None:
+            if self.spec.model not in (None, self.model):
+                raise ValueError("set the model once: in `model` or in `spec`")
+            self.spec = self.spec.model_copy(update={"model": self.model})
         return self
 
     @cached_property

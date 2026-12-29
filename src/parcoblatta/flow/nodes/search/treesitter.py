@@ -37,6 +37,7 @@ class TreeSitterNode(ScalarModel, Node):
         pattern:  index of the pattern that matched
         text:     source text spanning all of the match's captures
         line:     first line of that span (1-based)
+        column:   where the span starts on that line (1-based, in characters)
         captures: `{name: text}`; a capture that matched several nodes gives a list of texts
     Content that isn't `str` or `bytes` gives no matches.
     """
@@ -73,6 +74,7 @@ class TreeSitterNode(ScalarModel, Node):
                     "pattern": pattern,
                     "text": content[start:end].decode("utf-8", errors="replace"),
                     "line": min(node.start_point.row for node in nodes) + 1,
+                    "column": len(content[content.rfind(b"\n", 0, start) + 1:start].decode("utf-8", errors="replace")) + 1,
                     "captures": {
                         capture: texts[0] if len(texts) == 1 else texts
                         for capture, group in captures.items()

@@ -58,3 +58,7 @@ class WasmNode(Node):
             content = json.dumps(content, default=str)
         result = self._plugin.call(self.function, content)
         yield json.loads(result) if self.output == "json" else result.decode("utf-8", errors="replace")
+
+    def write(self, record):
+        for _ in self(record):
+            pass

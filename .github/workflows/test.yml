@@ -23,6 +23,6 @@ jobs:
         with:
           python-version: 3.12
 
-      - run: pip install .
+      - run: pip install '.[astgrep,wasm]'
       - run: pip install --group dev
       - run: pytest

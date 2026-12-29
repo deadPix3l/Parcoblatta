@@ -13,6 +13,9 @@ class KeepNode(ScalarModel, Node):
     Later `render` and `llm` templates see it as `meta.<name>`. An existing `name` is overwritten;
     `content` is rejected because sinks with `meta: true` use that key.
     """
+    # explicit, so `drop` and `restore` inherit the shorthand too
+    _scalar_field = "name"
+
     name: str
 
     @field_validator("name")

@@ -2,6 +2,8 @@ from contextlib import ExitStack
 
 from pydantic import ConfigDict, model_validator
 
+from parcoblatta.flow.failures import attempt
+
 from ..base import Node
 
 
@@ -26,5 +28,6 @@ class SinkNode(Node):
             sinks = [stack.enter_context(s) for s in self.sink]
             for record in records:
                 for s in sinks:
-                    s.write({**record.meta, "content": record.content} if s.meta else record.content)
+                    with attempt(s, record):
+                        s.write_record(record)
                 yield record

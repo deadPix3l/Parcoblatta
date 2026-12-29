@@ -54,3 +54,11 @@ transform:
 sink: {stdout: }
 """).run()
     assert capsys.readouterr().out == "aA bB \n"
+
+
+def test_drop_and_restore_shorthand(capsys):
+    Flow.model_validate_yaml(
+        "source: {text: a}\ntransform:\n  - keep: old\n  - render: b\n  - restore: old\n  - drop: old\n"
+        "sink: {stdout: {meta: true}}\n"
+    ).run()
+    assert capsys.readouterr().out == '{"content": "a"}\n'

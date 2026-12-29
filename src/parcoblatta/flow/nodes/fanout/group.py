@@ -8,15 +8,23 @@ from ..base import Node
 
 
 class GroupByNode(ScalarModel, Node):
-    """ groups events by a metadata key """
+    """ groups events by a metadata key
+
+    Only neighbours are grouped, unless `sort: true`: that reads every record first, and sorts them
+    by the key. Records without the key are grouped under None, and sort last.
+    """
     key: str
     sort: bool = False
 
+    def _key(self, record: Record):
+        return record.meta.get(self.key)
+
     def stream(self, records):
-        for k, chunk in groupby(
-            sorted(records) if self.sort else records,
-            key=lambda x: x.meta.get(self.key, None),
-        ):
+        if self.sort:
+            # None can't be compared to other values
+            records = sorted(records, key=lambda r: (self._key(r) is None, self._key(r)))
+        for k, chunk in groupby(records, key=self._key):
+            chunk = list(chunk)  # it can only be read once
             yield Record(
                 [r.content for r in chunk],
                 meta = {

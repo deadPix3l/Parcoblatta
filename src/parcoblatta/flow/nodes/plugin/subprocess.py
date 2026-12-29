@@ -15,6 +15,7 @@ class SubprocessNode(ScalarModel, Node):
     Pipes and redirects work: `"grep def | wc -l"`. Content that isn't `str` or `bytes` is sent
     as JSON. Trailing newlines are stripped from the output, like `$(...)`; stderr is not captured.
     A non-zero exit is logged and the output is kept, since `grep` and linters use it for results.
+    As a sink, stdout is discarded.
     """
     command: str
 
@@ -27,3 +28,7 @@ class SubprocessNode(ScalarModel, Node):
         if result.returncode:
             logger.warning("%r exited with %d", self.command, result.returncode)
         yield result.stdout.decode("utf-8", errors="replace").rstrip("\n")
+
+    def write(self, record):
+        for _ in self(record):
+            pass
