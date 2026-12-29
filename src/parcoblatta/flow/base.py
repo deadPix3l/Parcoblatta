@@ -7,23 +7,16 @@ from typing import Annotated, Any, Iterable
 from pydantic import BeforeValidator, Field, model_validator
 
 from parcoblatta.flow.base_models.yaml import YamlModel
-from parcoblatta.flow.validators import (
-    explode_to_single_key_dicts,
-    TypedNode,
-)
+from parcoblatta.flow.validators.node import flow_section
 # importing nodes registers every Node subclass
 from parcoblatta.flow.nodes import Node
 
 logger = logging.getLogger(__name__)
 
-Sources     = Annotated[list[TypedNode[Node.node_union("source")]], BeforeValidator(explode_to_single_key_dicts)]
-Transforms  = Annotated[list[TypedNode[Node.node_union("transform")]], BeforeValidator(explode_to_single_key_dicts)]
-Sinks       = Annotated[list[TypedNode[Node.node_union("sink")]], BeforeValidator(explode_to_single_key_dicts)]
-
 class Flow(YamlModel):
-    source:     Sources
-    transform:  Transforms = Field(default_factory=list)
-    sink:       Sinks
+    source:     flow_section("source")
+    transform:  flow_section("transform") = Field(default_factory=list)
+    sink:       flow_section("sink")
 
     def _stream(self) -> Iterable[Any]:
         return chain.from_iterable(s.read() for s in self.source)
