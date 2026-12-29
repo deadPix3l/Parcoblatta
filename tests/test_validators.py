@@ -11,5 +11,5 @@ def test_ensure_list_given_value_returns_wrapped_in_list(value: str | int):
 
 @given(...)
 def test_ensure_list_given_list_returns_self(value: list[str | int]):
-    value_list = ensure_list(value)
-    assert value_list == value
+    assert ensure_list(value) == value
+
