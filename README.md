@@ -131,6 +131,60 @@ sink:
     meta: true
 ```
 
+To write records partway through a flow, use `sink` as a transform. It takes the same value as the `sink` section, and passes each record on unchanged:
+
+```yaml
+transform:
+  - treesitter: (function_definition) @function
+  - sink:
+      file: functions.jsonl
+  - render: "Review this function: {{ content.text }}"
+```
+
+`limit` stops the whole flow once it has enough records, so a `sink` before it only gets the records read up to then. Set `drain: true` to read the rest anyway:
+
+```yaml
+transform:
+  - sink:
+      file: all.jsonl
+  - limit:
+      count: 5
+      drain: true
+```
+
+Use `filter` to drop records that don't meet a condition. It is a Jinja expression that sees `content` and `meta`:
+
+```yaml
+transform:
+  - treesitter: (function_definition) @function
+  - filter: content.line > 100 and "test" not in meta.file | string
+```
+
+Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
+
+```yaml
+source:
+  http:
+    url: !env EVENTS_URL
+    headers:
+      Authorization: !env "Bearer {env: API_KEY}"
+```
+
+`--dry-run` prints the resolved values, secrets included.
+
+Use `!include` to put another YAML file's contents in place of a value. The path is relative to the file it is written in, and a list included inside a list becomes part of that list:
+
+```yaml
+source: !include sources/python.yml
+
+transform:
+  - !include shared_steps.yml
+  - limit: 10
+
+sink:
+  stdout:
+```
+
 More flows are in [examples/flows_1.0](./examples/flows_1.0).
 
 ## Nodes

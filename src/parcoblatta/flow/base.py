@@ -7,9 +7,9 @@ from typing import Annotated, Any, Iterable
 from pydantic import BeforeValidator, Field, model_validator
 
 from parcoblatta.flow.base_models.yaml import YamlModel
-from parcoblatta.flow.validators.node import flow_section
-# importing nodes registers every Node subclass
+# importing nodes registers every Node subclass; must come before flow_section, which SinkNode uses
 from parcoblatta.flow.nodes import Node
+from parcoblatta.flow.validators.node import flow_section
 
 logger = logging.getLogger(__name__)
 
