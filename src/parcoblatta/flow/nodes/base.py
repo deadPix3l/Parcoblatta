@@ -5,6 +5,7 @@ from typing import Annotated, ClassVar, Literal, Union
 from pydantic import BeforeValidator, ConfigDict, Field
 
 from parcoblatta.flow.base_models import InferType, Registry
+from parcoblatta.flow.failures import attempt
 from parcoblatta.flow.record import Record
 from parcoblatta.flow.validators.dict import add_type_to_dict, explode_to_single_key_dicts
 
@@ -55,6 +56,10 @@ class Node(InferType, Registry):
     def write(self, record) -> None:
         raise NotImplementedError(f"{type(self).__name__} can't be written yet")
 
+    def write_record(self, record: Record) -> None:
+        """ `write` the content, or a dict of the content and the meta with `meta: true` """
+        self.write({**record.meta, "content": record.content} if self.meta else record.content)
+
     # Transform functions
     def __call__(self, content):
         raise NotImplementedError(f"`{self.__class__.__name__}` is not callable!")
@@ -69,10 +74,12 @@ class Node(InferType, Registry):
     def stream(self, records: Iterable[Record]) -> Iterator[Record]:
         """ default: `self(record.content)` for each record; each output keeps that record's meta
 
+        A record that fails is reported and skipped (see `Flow.run`).
         Override to keep state across records or to read/write meta.
         """
         for record in records:
-            yield from self.transform_record(record)
+            with attempt(self, record):
+                yield from self.transform_record(record)
 
 
 @dataclass(frozen=True)

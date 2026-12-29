@@ -2,6 +2,8 @@ from collections import deque
 
 from pydantic import ConfigDict, Field
 
+from parcoblatta.flow.failures import attempt
+
 from ..base import Node
 from .filter import FilterNode
 
@@ -28,8 +30,10 @@ class IfNode(FilterNode):
         def read() -> bool:
             """ queue the next record for its branch; False at the end """
             for record in records:
-                side = bool(self._matches(content=record.content, meta=record.meta))
-                if side in branches:  # else it has stopped early, e.g. `limit`
+                side = None
+                with attempt(self, record):
+                    side = bool(self._matches(content=record.content, meta=record.meta))
+                if side in branches:  # else the condition failed, or it has stopped early, e.g. `limit`
                     waiting[side].append(record)
                 return True
             return False

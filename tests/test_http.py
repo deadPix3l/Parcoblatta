@@ -1,6 +1,7 @@
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import httpx
 import pytest
 
 from parcoblatta.flow.base import Flow
@@ -55,12 +56,12 @@ def test_transform_gives_one_record_per_url(server):
     assert [r.content for r in out] == ["ABC", "ABC"]
 
 
-@pytest.mark.parametrize("skip_error, expected", [(True, []), (False, ["ABC"])])
-def test_error_response(server, caplog, skip_error, expected):
+def test_error_response(server):
     url, _ = server
-    node = HttpNode(url=f"{url}/error", skip_error=skip_error)
-    assert [r.content for r in node.transform_record(Record("abc"))] == expected
-    assert "returned 500" in caplog.text
+    with pytest.raises(httpx.HTTPStatusError, match="500"):
+        list(HttpNode(url=f"{url}/error").transform_record(Record("abc")))
+    [record] = HttpNode(url=f"{url}/error", skip_error=False).transform_record(Record("abc"))
+    assert (record.content, record.meta["status_code"]) == ("ABC", 500)
 
 
 @pytest.mark.parametrize("config, content, expected", [
@@ -76,9 +77,22 @@ def test_write(server, config, content, expected):
     assert hits == [expected]
 
 
-def test_failed_write_is_logged(caplog):
-    HttpNode(url="http://127.0.0.1:1").write("a")
-    assert "failed" in caplog.text
+def test_other_urls_are_still_sent_to(server):
+    url, hits = server
+    dead = "http://127.0.0.1:1"
+    with pytest.raises(httpx.ConnectError):
+        HttpNode(url=[dead, url]).write("a")
+    assert len(hits) == 1
+    with pytest.raises(ExceptionGroup):
+        HttpNode(url=[dead, dead]).write("a")
+
+
+def test_failed_source_url_is_skipped_in_a_flow(server, capsys, caplog):
+    url, _ = server
+    flow = Flow.model_validate({"source": {"http": {"url": ["http://127.0.0.1:1", url]}}, "sink": {"stdout": None}})
+    assert flow.run() == 1
+    assert capsys.readouterr().out == "hello\n"
+    assert "http failed" in caplog.text
 
 
 def test_flow(server):

@@ -8,6 +8,7 @@ from rich.table import Table
 from rich.text import Text
 
 from .base import Flow, Node
+from .failures import FlowStopped
 
 logger = logging.getLogger(__name__)
 app = typer.Typer()
@@ -75,5 +76,11 @@ def flow(
 
     logger.info("loading flow %s", config)
     f = Flow.from_yaml(config)
-    f.run()
+    try:
+        failed = f.run()
+    except FlowStopped as e:
+        logger.error("stopped: %s", e)
+        raise typer.Exit(1) from e
+    if failed:
+        raise typer.Exit(1)
 
