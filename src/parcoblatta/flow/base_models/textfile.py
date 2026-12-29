@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Iterable
 from glob import glob
 from pathlib import Path
@@ -7,6 +8,8 @@ from pydantic import Field, model_validator
 from parcoblatta.flow.validators.list import AutoList
 
 from .scalar import ScalarModel
+
+logger = logging.getLogger(__name__)
 
 
 def matches(path: Path) -> list[Path]:
