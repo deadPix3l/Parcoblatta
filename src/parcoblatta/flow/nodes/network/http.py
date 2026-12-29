@@ -1,13 +1,14 @@
 import logging
 from typing import Literal
+
+import httpx
 from pydantic import ConfigDict
 
 from parcoblatta.flow.base_models import ScalarModel
-from parcoblatta.flow.validators.list import AutoList
 from parcoblatta.flow.record import Record
-from ..base import Node
+from parcoblatta.flow.validators.list import AutoList
 
-import httpx
+from ..base import Node
 
 logger = logging.getLogger(__name__)
 

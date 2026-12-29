@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 from typing import Any
+
 from .list import ensure_list
+
 
 def add_type_to_dict(d: Any) -> Any:
     """ `{a: ..}` -> `{type: a, a: ..}`; typed dicts and non-dicts pass through """

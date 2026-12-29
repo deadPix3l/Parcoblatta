@@ -1,10 +1,13 @@
 from collections.abc import Iterable
-from pathlib import Path
 from glob import glob
+from pathlib import Path
+
 from pydantic import Field, model_validator
 
 from parcoblatta.flow.validators.list import AutoList
+
 from .scalar import ScalarModel
+
 
 def matches(path: Path) -> list[Path]:
     """ file -> [file]; dir -> `dir/**/*`; glob -> matching files; wildcards skip hidden files and dirs """

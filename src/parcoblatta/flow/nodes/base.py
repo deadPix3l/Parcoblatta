@@ -1,11 +1,12 @@
 from collections.abc import Iterable, Iterator
 from dataclasses import replace
-from typing import Literal, ClassVar, Union
+from typing import ClassVar, Literal, Union
 
 from pydantic import ConfigDict
 
 from parcoblatta.flow.base_models import InferType, Registry
 from parcoblatta.flow.record import Record
+
 
 class Node(InferType, Registry):
     """ one step of a flow; the methods a subclass overrides decide where it can be used (see `roles`) """

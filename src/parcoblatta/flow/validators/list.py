@@ -1,11 +1,13 @@
 from collections.abc import Iterable, Mapping
 from typing import (
-    overload,
-    Any,
     Annotated,
+    Any,
     TypeVar,
+    overload,
 )
+
 from pydantic import BeforeValidator
+
 
 @overload
 def ensure_list(value: None) -> list: ...

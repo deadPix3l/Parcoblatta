@@ -1,7 +1,10 @@
 from typing import Annotated, TypeVar
+
 from pydantic import BeforeValidator, Field
-from .dict import add_type_to_dict, explode_to_single_key_dicts
+
 from parcoblatta.flow.nodes import Node
+
+from .dict import add_type_to_dict, explode_to_single_key_dicts
 
 _N = TypeVar("_N")
 TypedNode = Annotated[

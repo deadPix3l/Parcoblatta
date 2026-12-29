@@ -1,8 +1,11 @@
 
+from itertools import groupby
+
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
+
 from ..base import Node
-from itertools import groupby
+
 
 class GroupByNode(ScalarModel, Node):
     """ groups events by a metadata key """

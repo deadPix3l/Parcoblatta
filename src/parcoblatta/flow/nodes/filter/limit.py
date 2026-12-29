@@ -1,12 +1,12 @@
-from pydantic import Field
-
-from parcoblatta.flow.base_models import ScalarModel
-from ..base import Node
-
+import logging
 from itertools import islice
 from time import sleep
 
-import logging
+from pydantic import Field
+
+from parcoblatta.flow.base_models import ScalarModel
+
+from ..base import Node
 
 logger = logging.getLogger(__name__)
 

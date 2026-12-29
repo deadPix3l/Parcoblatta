@@ -8,6 +8,7 @@ from typing import Any
 from pydantic import model_validator
 
 from parcoblatta.flow.base_models import ScalarModel
+
 from ..base import Node
 
 

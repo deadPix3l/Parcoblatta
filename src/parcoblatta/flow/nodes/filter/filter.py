@@ -6,6 +6,7 @@ from jinja2 import Environment, StrictUndefined, TemplateError
 from pydantic import model_validator
 
 from parcoblatta.flow.base_models import ScalarModel
+
 from ..base import Node
 
 

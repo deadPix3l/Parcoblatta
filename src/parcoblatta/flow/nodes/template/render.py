@@ -4,15 +4,16 @@ from functools import cached_property
 from jinja2 import (
     Environment,
     FileSystemLoader,
-    Undefined,
     StrictUndefined,
     Template,
     TemplateError,
+    Undefined,
 )
 from pydantic import model_validator
 
 from parcoblatta.flow.base_models import TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
+
 from ..base import Node
 
 

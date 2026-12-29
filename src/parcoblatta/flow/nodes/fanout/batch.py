@@ -1,9 +1,12 @@
 from itertools import batched
+
 from pydantic import Field
 
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.record import Record
+
 from ..base import Node
+
 
 def _rewrap(chunks):
     for chunk in chunks:

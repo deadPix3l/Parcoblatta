@@ -1,14 +1,14 @@
-from .base import Flow, Node
-from typing import Annotated
-from pathlib import Path
-
-
 import logging
+from pathlib import Path
+from typing import Annotated
+
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
+
+from .base import Flow, Node
 
 logger = logging.getLogger(__name__)
 app = typer.Typer()
@@ -64,6 +64,7 @@ def flow(
 
     if dry_run:
         from sys import exit
+
         from rich import print
 
         print(f"------- [dry-run]: {config!s} ---------")

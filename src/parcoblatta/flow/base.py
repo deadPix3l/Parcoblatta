@@ -4,10 +4,13 @@ import logging
 from contextlib import ExitStack
 from itertools import chain
 from typing import Any, Iterable
+
 from pydantic import Field
 
 from parcoblatta.flow.base_models.yaml import YamlModel
+
 # importing nodes registers every Node subclass; must come before flow_section, which SinkNode uses
+from parcoblatta.flow.nodes import Node  # noqa: F401
 from parcoblatta.flow.validators.node import flow_section
 
 logger = logging.getLogger(__name__)
