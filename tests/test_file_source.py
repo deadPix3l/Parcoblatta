@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 from parcoblatta.flow.base import Flow
-from parcoblatta.flow.nodes import FileNode
 from parcoblatta.flow.base_models.textfile import expand_paths
+from parcoblatta.flow.nodes import FileNode
 from parcoblatta.flow.record import Record
 
 

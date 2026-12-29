@@ -9,6 +9,7 @@ from .filter.jq import *
 from .filter.limit import *
 from .format.json import *
 from .io.file import *
+from .io.sink import *
 from .io.stdio import *
 from .metadata.meta import *
 from .network.github import *
@@ -21,7 +22,3 @@ from .plugin.wasm import *
 from .search.grep import *
 from .search.treesitter import *
 from .template.render import *
-
-# isort: split
-# last: its field is a union of every sink registered above
-from .io.sink import *

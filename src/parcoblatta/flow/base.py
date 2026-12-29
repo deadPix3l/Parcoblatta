@@ -8,17 +8,14 @@ from typing import Any, Iterable
 from pydantic import Field
 
 from parcoblatta.flow.base_models.yaml import YamlModel
-
-# importing nodes registers every Node subclass; must come before flow_section, which SinkNode uses
-from parcoblatta.flow.nodes import Node  # noqa: F401
-from parcoblatta.flow.validators.node import flow_section
+from parcoblatta.flow.nodes import Node
 
 logger = logging.getLogger(__name__)
 
 class Flow(YamlModel):
-    source:     flow_section("source")
-    transform:  flow_section("transform") = Field(default_factory=list)
-    sink:       flow_section("sink")
+    source:     Node.section("source")
+    transform:  Node.section("transform") = Field(default_factory=list)
+    sink:       Node.section("sink")
 
     def _stream(self) -> Iterable[Any]:
         return chain.from_iterable(s.read() for s in self.source)
