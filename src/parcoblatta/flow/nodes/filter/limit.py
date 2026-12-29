@@ -6,6 +6,7 @@ from parcoblatta.flow.record import Record
 from ..base import Node
 
 from itertools import islice
+from time import sleep
 
 import logging
 
@@ -53,5 +54,6 @@ class RateLimitNode(ScalarModel, Node):
         yield next(it)
         for record in it:
             logger.info("sleeping for %f seconds" % wait_time)
+            sleep(wait_time)
             yield record
 
