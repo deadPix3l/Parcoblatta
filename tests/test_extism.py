@@ -68,6 +68,12 @@ def test_allowed_host(server):
     assert hits == ["/"]
 
 
+def test_sink(server):
+    request, hits = server
+    load("http", allowed_hosts=["127.0.0.1"]).write(request)
+    assert hits == ["/"]
+
+
 def test_timeout():
     with pytest.raises(extism.Error, match="timeout"):
         list(load("spin", timeout_ms=100)(""))

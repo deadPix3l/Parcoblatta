@@ -21,9 +21,22 @@ def run(config, content):
     ({"func": "builtins:sorted", "unpack": "both"}, {"args": [[1, 2]], "kwargs": {"reverse": True}}, [[2, 1]]),
     ({"func": "operator:itemgetter", "init": {"args": ["a"]}}, {"a": 1}, [1]),
     ({"func": "textwrap:TextWrapper", "init": {"kwargs": {"width": 5}}, "method": "wrap"}, "hello world", [["hello", "world"]]),
+    ({"func": "builtins:pow", "args": [2]}, 5, [25]),
+    ({"func": "builtins:pow", "args": [2], "args_before": True}, 5, [32]),
 ])
 def test_call(config, content, expected):
     assert run(config, content) == expected
+
+
+def test_read():
+    source = Node.members["importlib"].model_validate({"func": "builtins:iter", "args": [["a", "b"]]})
+    assert [record.content for record in source.read()] == ["a", "b"]
+
+
+def test_write(capsys):
+    sink = Node.members["importlib"].model_validate({"func": "builtins:print", "unpack": "args"})
+    sink.write(["a", "b"])
+    assert capsys.readouterr().out == "a b\n"
 
 
 def test_init_runs_once():

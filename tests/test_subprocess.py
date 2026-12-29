@@ -46,3 +46,9 @@ def test_yaml(capsys):
         "source: {text: [b, a]}\ntransform:\n  - subprocess: cat | tr a-z A-Z\nsink: {stdout: }\n"
     ).run()
     assert capsys.readouterr().out == "B\nA\n"
+
+
+def test_sink(tmp_path):
+    out = tmp_path / "out"
+    Flow.model_validate_yaml(f"source: {{text: [a, b]}}\nsink: {{subprocess: 'cat >> {out}'}}\n").run()
+    assert out.read_text() == "ab"
