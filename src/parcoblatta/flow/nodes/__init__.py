@@ -16,6 +16,7 @@ from .plugin.subprocess import *
 from .search.grep import *
 from .search.treesitter import *
 from .filter.jq import *
+from .filter.filter import *
 from .filter.limit import *
 from .format.json import *
 from .metadata.meta import *
