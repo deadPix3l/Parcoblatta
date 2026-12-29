@@ -19,6 +19,7 @@ from .plugin.importlib import *
 from .plugin.python import *
 from .plugin.subprocess import *
 from .plugin.wasm import *
+from .search.astgrep import *
 from .search.grep import *
 from .search.treesitter import *
 from .template.render import *
