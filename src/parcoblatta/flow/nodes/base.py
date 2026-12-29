@@ -1,13 +1,11 @@
-import sys
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator
 from dataclasses import replace
 from typing import Literal, ClassVar, Union
 
-from pydantic import ConfigDict, model_validator
+from pydantic import ConfigDict
 
 from parcoblatta.flow.base_models import InferType, Registry
 from parcoblatta.flow.record import Record
-from parcoblatta.utils.decorators import json_or_string
 
 class Node(InferType, Registry):
     """ one step of a flow; the methods a subclass overrides decide where it can be used (see `roles`) """

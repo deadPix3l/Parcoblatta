@@ -1,4 +1,4 @@
-from hypothesis import given, strategies as st
+from hypothesis import given
 
 from parcoblatta.flow.validators import ensure_list
 

@@ -1,6 +1,6 @@
 import logging
 from typing import Literal
-from pydantic import Field, ConfigDict
+from pydantic import ConfigDict
 
 from parcoblatta.flow.base_models import ScalarModel
 from parcoblatta.flow.validators.list import AutoList
