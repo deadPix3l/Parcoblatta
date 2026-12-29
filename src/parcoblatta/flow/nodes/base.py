@@ -69,15 +69,3 @@ class Node(InferType, Registry):
         for record in records:
             yield from self.transform_record(record)
 
-class StdoutNode(Node):
-    """ print each record; non-`str` content is written as JSON """
-
-    @json_or_string
-    def write(self, record: str) -> None:
-        print(record)
-
-class StdinNode(Node):
-    """ yields all of stdin as one `Record`; split it with `lines` """
-
-    def read(self):
-        yield Record(sys.stdin.read())
