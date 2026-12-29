@@ -1,0 +1,28 @@
+from contextlib import ExitStack
+
+from pydantic import model_validator
+
+from parcoblatta.flow.validators.node import flow_section
+from ..base import Node
+
+
+class SinkNode(Node):
+    """ write each record to one or more sinks, then pass it on unchanged
+
+    Takes the same value as a flow's `sink` section: `sink: {file: out.txt}`
+    """
+    sink: flow_section("sink")
+
+    @model_validator(mode="before")
+    @classmethod
+    def unwrap(cls, v):
+        # `{sink: ...}` is already this node's own field, not the `{<type>: payload}` shorthand
+        return v
+
+    def stream(self, records):
+        with ExitStack() as stack:
+            sinks = [stack.enter_context(s) for s in self.sink]
+            for record in records:
+                for s in sinks:
+                    s.write({**record.meta, "content": record.content} if s.meta else record.content)
+                yield record

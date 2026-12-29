@@ -20,3 +20,5 @@ from .filter.limit import *
 from .format.json import *
 from .metadata.meta import *
 from .template.render import *
+# last: its field is a union of every sink registered above
+from .io.sink import *
