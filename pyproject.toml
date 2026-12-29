@@ -1,7 +1,7 @@
 [project]
 name = "parcoblatta"
-version = "0.9.9"
-description = "A treesitter kafka publisher for code analysis"
+version = "0.10.0"
+description = "Focused pipelines over code: find it with Tree-sitter, transform it, and send it to LLMs, files, patches or Kafka"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
