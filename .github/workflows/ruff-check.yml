@@ -9,6 +9,13 @@ jobs:
   ruff:
     uses: ./.github/workflows/ruff.yml
 
+  undefined-names:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install ruff
+      - run: ruff check --select E9,F821
+
   ruffcheck:
     runs-on: ubuntu-slim
     needs: ruff
