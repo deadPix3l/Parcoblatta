@@ -4,6 +4,7 @@ from .fanout.batch import *
 from .fanout.group import *
 from .fanout.lines import *
 from .fanout.window import *
+from .filter.conditional import *
 from .filter.filter import *
 from .filter.jq import *
 from .filter.limit import *
