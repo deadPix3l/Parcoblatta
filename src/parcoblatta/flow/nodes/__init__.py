@@ -9,7 +9,6 @@ from .filter.filter import *
 from .filter.jq import *
 from .filter.limit import *
 from .format.json import *
-from .io.diff import *
 from .io.file import *
 from .io.sink import *
 from .io.stdio import *

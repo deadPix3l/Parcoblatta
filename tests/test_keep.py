@@ -37,7 +37,7 @@ transform:
   - render: "review {{ content.text }}"
   - keep: prompt
   - subprocess: tr a-z A-Z
-  - render: "{{ meta.match.line }} | {{ meta.prompt }} | {{ content }}"
+  - render: "{{ meta.match.start.row }} | {{ meta.prompt }} | {{ content }}"
 sink: {stdout: }
 """).run()
     assert capsys.readouterr().out == "1 | review def f(): pass | REVIEW DEF F(): PASS\n"

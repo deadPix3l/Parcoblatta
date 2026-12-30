@@ -10,21 +10,33 @@ SOURCE = "x = 1\n\ndef foo(a):\n    return a\n\nclass C:\n    def bar(self): pas
 
 
 def test_each_match_is_a_record():
+    foo = {"text": "def foo(a):\n    return a",
+           "start": {"row": 3, "col": 1, "byte": 7}, "end": {"row": 4, "col": 13, "byte": 31}}
+    bar = {"text": "def bar(self): pass",
+           "start": {"row": 7, "col": 5, "byte": 46}, "end": {"row": 7, "col": 24, "byte": 65}}
     assert list(TreeSitterNode(query=FUNCS)(SOURCE)) == [
-        {"query": "inline:0", "pattern": 0, "text": "def foo(a):\n    return a", "line": 3, "column": 1,
-         "captures": {"function": "def foo(a):\n    return a", "name": "foo"}},
-        {"query": "inline:0", "pattern": 0, "text": "def bar(self): pass", "line": 7, "column": 5,
-         "captures": {"function": "def bar(self): pass", "name": "bar"}},
+        {"query": "inline:0", "pattern": 0, **foo, "captures": {
+            "function": {**foo, "tree": "(function_definition name: (identifier) parameters: (parameters (identifier)) "
+                                        "body: (block (return_statement (identifier))))"},
+            "name": {"text": "foo", "tree": "(identifier)",
+                     "start": {"row": 3, "col": 5, "byte": 11}, "end": {"row": 3, "col": 8, "byte": 14}},
+        }},
+        {"query": "inline:0", "pattern": 0, **bar, "captures": {
+            "function": {**bar, "tree": "(function_definition name: (identifier) parameters: (parameters (identifier)) "
+                                        "body: (block (pass_statement)))"},
+            "name": {"text": "bar", "tree": "(identifier)",
+                     "start": {"row": 7, "col": 9, "byte": 50}, "end": {"row": 7, "col": 12, "byte": 53}},
+        }},
     ]
 
 
 def test_bytes_content():
-    assert [m["captures"]["name"] for m in TreeSitterNode(query=FUNCS)(SOURCE.encode())] == ["foo", "bar"]
+    assert [m["captures"]["name"]["text"] for m in TreeSitterNode(query=FUNCS)(SOURCE.encode())] == ["foo", "bar"]
 
 
 def test_multi_node_capture_is_a_list():
     t = TreeSitterNode(query="(parameters (identifier) @p (identifier) @p)")
-    assert [m["captures"]["p"] for m in t("def f(a, b): pass\ndef g(c): pass\n")] == [["a", "b"]]
+    assert [[p["text"] for p in m["captures"]["p"]] for m in t("def f(a, b): pass\ndef g(c): pass\n")] == [["a", "b"]]
 
 
 def test_keeps_meta():

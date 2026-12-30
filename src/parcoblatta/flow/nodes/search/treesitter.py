@@ -2,7 +2,7 @@ import importlib
 from functools import cache, cached_property
 
 from pydantic import model_validator
-from tree_sitter import Language, Parser, Query, QueryCursor, QueryError
+from tree_sitter import Language, Parser, Query, QueryCursor, QueryError, Node
 
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
@@ -26,6 +26,34 @@ def _query(language: str, text: str) -> Query:
         return Query(_language(language), text)
     except QueryError as e:
         raise ValueError(f"bad tree-sitter query: {e}") from e
+
+def collapse_list(l: list):
+    if len(l) == 0:
+        return None
+    if len(l) == 1:
+        return l[0]
+    return l
+
+def _node_offset(c: Node):
+    return {
+        "start": {
+            "row": c.start_point.row + 1,
+            "col": c.start_point.column + 1,
+            "byte": c.start_byte
+            },
+        "end": {
+            "row": c.end_point.row + 1,
+            "col": c.end_point.column + 1,
+            "byte": c.end_byte
+            },
+    }
+
+def _format_capture(c: Node):
+    return {
+        **_node_offset(c),
+        "text": c.text.decode("utf-8", errors="replace"),
+        "tree": str(c)
+    }
 
 
 class TreeSitterNode(ScalarModel, Node):
@@ -67,17 +95,19 @@ class TreeSitterNode(ScalarModel, Node):
         for name, query in self._queries:
             for pattern, captures in QueryCursor(query).matches(root):
                 nodes = [node for group in captures.values() for node in group]
-                start = min(node.start_byte for node in nodes)
-                end = max(node.end_byte for node in nodes)
+                first_node = min(nodes, key=lambda x: x.start_byte)
+                # NOTE: the last node is the one that ends last
+                # its possible and even likely the first and last node are the same
+                last_node = max(nodes, key=lambda x: x.end_byte)
+
                 yield {
                     "query": name,
                     "pattern": pattern,
-                    "text": content[start:end].decode("utf-8", errors="replace"),
-                    "line": min(node.start_point.row for node in nodes) + 1,
-                    "column": len(content[content.rfind(b"\n", 0, start) + 1:start].decode("utf-8", errors="replace")) + 1,
+                    "text": content[first_node.start_byte:last_node.end_byte].decode("utf-8", errors="replace"),
+                    "start": _node_offset(first_node)["start"],
+                    "end": _node_offset(last_node)["end"],
                     "captures": {
-                        capture: texts[0] if len(texts) == 1 else texts
-                        for capture, group in captures.items()
-                        for texts in [[n.text.decode("utf-8", errors="replace") for n in group]]
+                        k: collapse_list([_format_capture(i) for i in v])
+                        for k,v in captures.items()
                     },
                 }
