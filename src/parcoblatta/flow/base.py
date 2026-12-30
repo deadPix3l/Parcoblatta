@@ -5,13 +5,17 @@ from contextlib import ExitStack
 from itertools import chain
 from typing import Any, Iterable
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from parcoblatta.flow.base_models.yaml import YamlModel
 from parcoblatta.flow.failures import Failures, attempt, collect
 from parcoblatta.flow.nodes import Node
 
 logger = logging.getLogger(__name__)
+
+class Message(BaseModel):
+    pre: str = ""
+    post: str = ""
 
 class Flow(YamlModel):
     source:     Node.section("source")
@@ -21,6 +25,8 @@ class Flow(YamlModel):
     errors:     Node.section("sink") = Field(default_factory=list)
     # stop once one node fails this many times in a row; None (`null`) never stops
     max_consecutive_failures: int | None = Field(default=10, ge=1)
+
+    messages: Message
 
     def _stream(self) -> Iterable[Any]:
         return chain.from_iterable(s.read() for s in self.source)
@@ -32,6 +38,9 @@ class Flow(YamlModel):
         failures. Raises `FlowStopped` after `max_consecutive_failures`; an error in a source, or
         in opening a sink, is raised as is.
         """
+        if self.messages.pre:
+            print(self.messages.pre)
+
         logger.info(
             "running flow: %s",
             " -> ".join(
@@ -58,5 +67,9 @@ class Flow(YamlModel):
                 logger.info("wrote %d record(s) to %d sink(s)", count, len(sinks))
                 if failures.total:
                     logger.error("%d failure(s)", failures.total)
+
+        if self.messages.post:
+            print(self.messages.post)
+
         return failures.total
 
