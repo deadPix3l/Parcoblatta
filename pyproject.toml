@@ -1,6 +1,6 @@
 [project]
 name = "parcoblatta"
-version = "0.10.0"
+version = "0.10.1"
 description = "Focused pipelines over code: find it with Tree-sitter, transform it, and send it to LLMs, files, patches or Kafka"
 readme = "README.md"
 requires-python = ">=3.12"
