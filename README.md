@@ -175,9 +175,9 @@ transform:
   - if:
       condition: content.text | length > 2000
       then:
-        - llm: {model: anthropic:claude-opus-5-5}
+        - llm: anthropic:claude-opus-5-5
       else:
-        - llm: {model: anthropic:claude-haiku-5-5}
+        - llm: anthropic:claude-haiku-5-5
 ```
 
 Use `match` to pick transforms by a value. `value` is an expression like in `filter`, and each case is a value it can equal; without `else`, records that match no case pass through unchanged:
@@ -190,7 +190,7 @@ transform:
         .py:
           - treesitter: (function_definition) @function
         .md:
-          - llm: {model: anthropic:claude-haiku-5-5}
+          - llm: anthropic:claude-haiku-5-5
       else:
         - limit: 10
 ```
@@ -311,7 +311,9 @@ sink:
   file: reviews.txt
 ```
 
-`model` is a [pydantic-ai](https://ai.pydantic.dev/) `provider:model` name. OpenAI and Anthropic support is installed by default. API keys come from the provider's usual environment variable, such as `OPENAI_API_KEY`. Each record is one request, so narrow the source before pointing this at a big repo.
+`model` is a [pydantic-ai](https://ai.pydantic.dev/) `provider:model` name. It's required; without a `prompt`, the content is sent as is, so `llm: openai:gpt-4o` is enough after a `render`. OpenAI and Anthropic support is installed by default. API keys come from the provider's usual environment variable, such as `OPENAI_API_KEY`. Each record is one request, so narrow the source before pointing this at a big repo.
+
+Add `cache: true` to reuse replies when you run a flow again. Only records whose prompt or `spec` changed are sent to the model. Replies are saved as plain text in `~/.cache/parcoblatta/llm` (or under `$XDG_CACHE_HOME`), and expire 30 days after they were saved; the next cached run deletes them. Use `cache: {expiry: 7d}` for a different limit.
 
 To get data instead of text, give `spec` an `output_schema` (a JSON Schema). The reply becomes the content as a dict, so later steps can use its fields:
 
