@@ -3,6 +3,7 @@
 
 # Parcoblatta
 
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Ruff](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/ruff.svg)
 ![Wily](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/wily.svg)
 
