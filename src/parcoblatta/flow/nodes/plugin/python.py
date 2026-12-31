@@ -33,7 +33,7 @@ class PythonNode(ScalarModel, Node):
 
     @cached_property
     def _func(self) -> Callable[[Any, dict], Iterator[Any]]:
-        scope = {}
+        scope: dict = {}
         try:
             # insert the parsed code: indenting the text would alter multi-line strings
             module = ast.parse("def transform(content, meta): pass")

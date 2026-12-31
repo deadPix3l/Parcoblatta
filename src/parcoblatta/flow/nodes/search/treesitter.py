@@ -34,7 +34,7 @@ def collapse_list(l: list):
         return l[0]
     return l
 
-def _node_offset(c: Node):
+def _node_offset(c: TreesitterNode):
     return {
         "start": {
             "row": c.start_point.row + 1,
@@ -51,7 +51,7 @@ def _node_offset(c: Node):
 def _format_capture(c: TreesitterNode):
     return {
         **_node_offset(c),
-        "text": c.text.decode("utf-8", errors="replace"),
+        "text": c.text.decode("utf-8", errors="replace") if c.text else None,
         "tree": str(c)
     }
 
