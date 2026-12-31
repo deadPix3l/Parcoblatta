@@ -195,6 +195,20 @@ transform:
         - limit: 10
 ```
 
+Use `repeat` to run the same transforms several times, each round on the output of the one before:
+
+```yaml
+transform:
+  - repeat:
+      times: 3
+      do:
+        - llm:
+            model: anthropic:claude-haiku-5-5
+            prompt: "Make this clearer and shorter: {{ content }}"
+```
+
+`do` can't contain a `sink`; put it after the `repeat`.
+
 Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
 
 ```yaml
