@@ -51,7 +51,7 @@ def _node_offset(c: TreesitterNode):
 def _format_capture(c: TreesitterNode):
     return {
         **_node_offset(c),
-        "text": c.text.decode("utf-8", errors="replace") if c.text else None,
+        "text": c.text.decode("utf-8", errors="replace") if c.text is not None else None,
         "tree": str(c)
     }
 
