@@ -14,6 +14,8 @@ jobs:
     uses: ./.github/workflows/ruff.yml
   wily:
     uses: ./.github/workflows/wily.yml
+  mypy:
+    uses: ./.github/workflows/mypy.yml
 
   ruff-badge:
     needs: ruff
@@ -42,3 +44,17 @@ jobs:
           status: ${{needs.wily.outputs.wily}}%
           color: 'green'
           filename: wily.svg
+
+  mypy-badge:
+    needs: mypy
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7 # DO NOT FORGET, or it cant find the action
+      - uses: ./.github/actions/create-badge
+        with:
+          label: Mypy
+          status: ${{needs.mypy.outputs.mypy}} errors
+          color: 'green'
+          filename: mypy.svg
