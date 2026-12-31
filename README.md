@@ -2,6 +2,10 @@
 ![Parcoblatta Logo](https://raw.githubusercontent.com/deadPix3l/parcoblatta/master/doc/images/logo.png)
 
 # Parcoblatta
+
+![Ruff](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/ruff.svg)
+![Wily](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/wily.svg)
+
 - (n) A Pennsylvania Wood Cockroach
 - (n) A not so obvious and definitely over-reaching pun (tree(sitter) + roach (Kafka's "The Metamorphosis"))
 - (this) a structural code search tool for kicking off focused pipelines
