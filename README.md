@@ -251,31 +251,6 @@ sink:
   stdout:
 ```
 
-## Patches
-
-The `diff` sink turns changes into a patch for `git apply`. The content is the new text; `match` names the meta key that holds the part of the file it replaces (leave it out to replace the whole file):
-
-```yaml
-source:
-  file: src/**/*.py
-
-transform:
-  - treesitter: (function_definition) @function
-  - keep: old
-  - llm:
-      model: anthropic:claude-opus-5-5
-      prompt: |
-        Add a docstring to this function. Reply with only the code, no code fence,
-        and keep the indentation as it is.
-
-        {{ content.text }}
-
-sink:
-  diff:
-    path: changes.patch
-    match: old
-```
-
 ## Prompts and LLMs
 
 `render` and `llm` prompts are Jinja templates that see `content` and `meta`. Use `render` to prepare prompts for some other worker:
