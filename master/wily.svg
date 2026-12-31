@@ -1,0 +1,20 @@
+<svg width="101.5" height="20" viewBox="0 0 1015 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wily: 71.8085%">
+  <title>Wily: 71.8085%</title>
+  <linearGradient id="a" x2="0" y2="100%">
+    <stop offset="0" stop-opacity=".1" stop-color="#EEE"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <mask id="m"><rect width="1015" height="200" rx="30" fill="#FFF"/></mask>
+  <g mask="url(#m)">
+    <rect width="335" height="200" fill="#555"/>
+    <rect width="680" height="200" fill="#3C1" x="335"/>
+    <rect width="1015" height="200" fill="url(#a)"/>
+  </g>
+  <g aria-hidden="true" fill="#fff" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="110">
+    <text x="60" y="148" textLength="235" fill="#000" opacity="0.25">Wily</text>
+    <text x="50" y="138" textLength="235">Wily</text>
+    <text x="390" y="148" textLength="580" fill="#000" opacity="0.25">71.8085%</text>
+    <text x="380" y="138" textLength="580">71.8085%</text>
+  </g>
+  
+</svg>
