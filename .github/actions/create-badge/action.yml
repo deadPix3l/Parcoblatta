@@ -34,8 +34,8 @@ runs:
 
     - name: Create destination directory
       env:
-        BADGE_PATH: ${{ inputs.branch }}
-      run: mkdir -p "${BADGE_PATH%/*}"
+        BADGE_PATH: ${{ steps.extract_branch.outputs.branch }}
+      run: mkdir -p "${BADGE_PATH}"
       shell: bash
 
 
