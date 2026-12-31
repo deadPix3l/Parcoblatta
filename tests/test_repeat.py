@@ -64,9 +64,6 @@ sink: {stdout: }
     assert capsys.readouterr().out == "4\n5\n"
 
 
-SINK = {"sink": {"file": "out.txt"}}
-
-
 @pytest.mark.parametrize("bad", [
     {"times": 0, "do": ADD},
     {"do": ADD},
@@ -79,13 +76,45 @@ def test_rejects_bad_config(bad):
         RepeatNode.model_validate(bad)
 
 
-@pytest.mark.parametrize("do", [
-    SINK,
-    [ADD, SINK],
-    {"if": {"condition": "true", "then": ADD, "else": SINK}},
-    {"match": {"value": "content", "cases": {"a": SINK}}},
-    {"repeat": {"times": 2, "do": SINK}},
+@pytest.mark.parametrize("wrap", [
+    lambda sink: sink,
+    lambda sink: {"if": {"condition": "true", "then": sink}},
+    lambda sink: {"if": {"condition": "false", "then": ADD, "else": sink}},
+    lambda sink: {"match": {"value": "1", "cases": {1: sink}}},
 ])
-def test_rejects_sinks_at_any_depth(do):
-    with pytest.raises(ValidationError, match="put it after"):
-        RepeatNode.model_validate({"times": 2, "do": do})
+@pytest.mark.parametrize("between, expected", [
+    ([], [2, 3, 4, 12, 13, 14]),  # each record goes through every round before the next one
+    ([{"batch": None}, {"jq": ".[]"}], [2, 12, 3, 13, 4, 14]),
+])
+def test_sink_gets_every_round(tmp_path, wrap, between, expected):
+    out = tmp_path / "out.txt"
+    assert run(3, [ADD, wrap({"sink": {"file": out}}), *between], [1, 11]) == [4, 14]
+    assert [int(x) for x in out.read_text().split()] == expected
+
+
+def test_sink_in_nested_repeat(tmp_path):
+    out = tmp_path / "out.txt"
+    inner = {"repeat": {"times": 2, "do": [ADD, {"sink": {"file": out}}]}}
+    assert run(2, inner, [0]) == [4]
+    assert out.read_text().split() == ["1", "2", "3", "4"]
+
+
+def test_sink_is_complete_after_the_repeat_and_reopened_by_the_next_run(tmp_path):
+    out = tmp_path / "out.txt"
+    node = RepeatNode.model_validate({"times": 2, "do": [ADD, {"sink": {"file": out}}]})
+    for start in (0, 10):
+        assert [r.content for r in node.stream([Record(start)])] == [start + 2]
+        assert out.read_text().split() == [str(start + 1), str(start + 2)]
+
+
+def test_sink_is_flushed_when_a_later_limit_stops_early(tmp_path):
+    out = tmp_path / "out.txt"
+    Flow.model_validate({
+        "source": {"text": ["a", "b"]},
+        "transform": [
+            {"repeat": {"times": 2, "do": [{"render": "{{ content }}!"}, {"sink": {"file": out}}]}},
+            {"limit": 1},
+        ],
+        "sink": {"stdout": None},
+    }).run()
+    assert out.read_text() == "a!\na!!\n"

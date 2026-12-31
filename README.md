@@ -207,7 +207,7 @@ transform:
             prompt: "Make this clearer and shorter: {{ content }}"
 ```
 
-`do` can't contain a `sink`; put it after the `repeat`.
+A `sink` inside `do` gets the records of every round.
 
 Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
 
