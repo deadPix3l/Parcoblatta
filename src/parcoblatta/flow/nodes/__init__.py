@@ -8,6 +8,7 @@ from .filter.conditional import *
 from .filter.filter import *
 from .filter.jq import *
 from .filter.limit import *
+from .filter.repeat import *
 from .format.json import *
 from .io.file import *
 from .io.sink import *

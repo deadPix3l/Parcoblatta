@@ -1,0 +1,100 @@
+# A tiny social simulation, in the spirit of MiroFish: invent some people, let them argue about
+# the news for a few rounds, then report on what happened. It's a demo, not a forecast.
+#
+# Needs ANTHROPIC_API_KEY. Makes 1 + people * times + 1 requests: 12 as written.
+# Writes every post to transcript.jsonl and the report to report.md.
+# With `cache: true`, running it again replays the same simulation for free. Remove it for new people.
+
+source:
+  text: >
+    Millbrook's town council will close Main Street to cars from June 1st, for a one-year trial.
+    Buses and deliveries before 10am are still allowed. A new car park opens 500 metres away.
+
+transform:
+  - keep: news
+
+  # invent the people; each one becomes a record
+  - llm:
+      model: anthropic:claude-opus-5-5
+      cache: true
+      prompt: |
+        Invent exactly 5 people who are affected by this news in very different ways:
+        {{ content }}
+
+        Give each a unique name, and a bio of two sentences: who they are, what they want, and how
+        they argue. Include someone stubborn and someone who is easily swayed.
+      spec:
+        output_schema:
+          type: object
+          properties:
+            people:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: {type: string}
+                  bio: {type: string}
+                required: [name, bio]
+          required: [people]
+  - jq: .people[]
+  - keep: persona
+
+  # each round, everyone reads the last round's posts and replies
+  - repeat:
+      times: 2
+      do:
+        - llm:
+            model: anthropic:claude-haiku-5-5
+            cache: true
+            prompt: |
+              You are {{ meta.persona.name }}. {{ meta.persona.bio }}
+
+              The news: {{ meta.news }}
+
+              Your private memory: {{ content.memory | default("nothing yet") }}
+
+              The latest posts in the town's group chat:
+              {% for p in meta.feed | default([]) -%}
+              - {{ p.name }} ({{ p.stance }}): {{ p.post }}
+              {% else -%}
+              (none yet, you are the first)
+              {% endfor %}
+              Write your next post in one or two sentences, in character. Reply to someone by name if
+              they said something you care about. Change your stance only if you were persuaded.
+              Then rewrite your memory: what matters to you, every stance you have had so far, and
+              who or what changed your mind.
+            spec:
+              output_schema:
+                type: object
+                properties:
+                  name: {type: string, description: your own name}
+                  stance: {type: string, enum: [for, against, undecided]}
+                  post: {type: string}
+                  memory: {type: string, description: only you can see this}
+                required: [name, stance, post, memory]
+        - sink:
+            file: transcript.jsonl
+        # collect the round, and give all of it to everyone as `meta.feed`
+        - batch:
+        - keep: feed
+        - unbatch:
+
+  - batch:
+  - llm:
+      model: anthropic:claude-opus-5-5
+      cache: true
+      prompt: |
+        These people discussed the news below in a group chat. For each, you have their final post
+        and their private memory of the whole discussion.
+
+        The news: {{ meta["items"][0].news }}
+        {% for p in content %}
+        ## {{ p.name }}: {{ p.stance }}
+        Final post: {{ p.post }}
+        Memory: {{ p.memory }}
+        {% endfor %}
+        Write a short report in Markdown: where everyone ended up, who changed their mind and why,
+        which arguments worked, and what the council should address. Use only what is above.
+
+sink:
+  file: report.md

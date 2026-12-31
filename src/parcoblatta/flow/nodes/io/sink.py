@@ -1,6 +1,6 @@
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 
-from pydantic import ConfigDict, model_validator
+from pydantic import ConfigDict, PrivateAttr, model_validator
 
 from parcoblatta.flow.failures import attempt
 
@@ -16,6 +16,7 @@ class SinkNode(Node):
     model_config = ConfigDict(defer_build=True)
 
     sink: Node.section("sink")
+    _is_open: bool = PrivateAttr(default=False)
 
     @model_validator(mode="before")
     @classmethod
@@ -23,11 +24,25 @@ class SinkNode(Node):
         # `{sink: ...}` is already this node's own field, not the `{<type>: payload}` shorthand
         return v
 
-    def stream(self, records):
+    @contextmanager
+    def opened(self):
+        """ open the sinks, unless they already are: `repeat` holds them open for all of its rounds """
+        if self._is_open:
+            yield
+            return
         with ExitStack() as stack:
-            sinks = [stack.enter_context(s) for s in self.sink]
+            for s in self.sink:
+                stack.enter_context(s)
+            self._is_open = True
+            try:
+                yield
+            finally:
+                self._is_open = False
+
+    def stream(self, records):
+        with self.opened():
             for record in records:
-                for s in sinks:
+                for s in self.sink:
                     with attempt(s, record):
                         s.write_record(record)
                 yield record
