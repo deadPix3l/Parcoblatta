@@ -2,7 +2,7 @@ import importlib
 from functools import cache, cached_property
 
 from pydantic import model_validator
-from tree_sitter import Language, Parser, Query, QueryCursor, QueryError, Node
+from tree_sitter import Language, Parser, Query, QueryCursor, QueryError, Node as TreesitterNode
 
 from parcoblatta.flow.base_models import ScalarModel, TextFileScalarModel
 from parcoblatta.flow.base_models.textfile import expand_paths
@@ -48,7 +48,7 @@ def _node_offset(c: Node):
             },
     }
 
-def _format_capture(c: Node):
+def _format_capture(c: TreesitterNode):
     return {
         **_node_offset(c),
         "text": c.text.decode("utf-8", errors="replace"),
