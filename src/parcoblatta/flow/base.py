@@ -26,7 +26,7 @@ class Flow(YamlModel):
     # stop once one node fails this many times in a row; None (`null`) never stops
     max_consecutive_failures: int | None = Field(default=10, ge=1)
 
-    messages: Message
+    messages: Message = Message()
 
     def _stream(self) -> Iterable[Any]:
         return chain.from_iterable(s.read() for s in self.source)

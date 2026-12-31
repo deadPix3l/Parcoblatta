@@ -174,6 +174,21 @@ transform:
         - llm: {model: anthropic:claude-haiku-5-5}
 ```
 
+Use `match` to pick transforms by a value. `value` is an expression like in `filter`, and each case is a value it can equal; without `else`, records that match no case pass through unchanged:
+
+```yaml
+transform:
+  - match:
+      value: meta.file.suffix
+      cases:
+        .py:
+          - treesitter: (function_definition) @function
+        .md:
+          - llm: {model: anthropic:claude-haiku-5-5}
+      else:
+        - limit: 10
+```
+
 Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
 
 ```yaml
@@ -249,31 +264,6 @@ transform:
 
 sink:
   stdout:
-```
-
-## Patches
-
-The `diff` sink turns changes into a patch for `git apply`. The content is the new text; `match` names the meta key that holds the part of the file it replaces (leave it out to replace the whole file):
-
-```yaml
-source:
-  file: src/**/*.py
-
-transform:
-  - treesitter: (function_definition) @function
-  - keep: old
-  - llm:
-      model: anthropic:claude-opus-5-5
-      prompt: |
-        Add a docstring to this function. Reply with only the code, no code fence,
-        and keep the indentation as it is.
-
-        {{ content.text }}
-
-sink:
-  diff:
-    path: changes.patch
-    match: old
 ```
 
 ## Prompts and LLMs
