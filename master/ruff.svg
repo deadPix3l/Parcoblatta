@@ -1,0 +1,20 @@
+<svg width="93.4" height="20" viewBox="0 0 934 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ruff: 29 errors">
+  <title>Ruff: 29 errors</title>
+  <linearGradient id="a" x2="0" y2="100%">
+    <stop offset="0" stop-opacity=".1" stop-color="#EEE"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <mask id="m"><rect width="934" height="200" rx="30" fill="#FFF"/></mask>
+  <g mask="url(#m)">
+    <rect width="324" height="200" fill="#555"/>
+    <rect width="610" height="200" fill="#3C1" x="324"/>
+    <rect width="934" height="200" fill="url(#a)"/>
+  </g>
+  <g aria-hidden="true" fill="#fff" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="110">
+    <text x="60" y="148" textLength="224" fill="#000" opacity="0.25">Ruff</text>
+    <text x="50" y="138" textLength="224">Ruff</text>
+    <text x="379" y="148" textLength="510" fill="#000" opacity="0.25">29 errors</text>
+    <text x="369" y="138" textLength="510">29 errors</text>
+  </g>
+  
+</svg>
