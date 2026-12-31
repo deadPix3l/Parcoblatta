@@ -28,3 +28,23 @@ class BatchNode(ScalarModel, Node):
         chunks = batched(records, self.size) if self.size else filter(None, [tuple(records)])
         yield from _rewrap(chunks)
 
+
+class UnbatchNode(Node):
+    """ undo `batch`, `window` or `groupby`: each item is a record again, with its own meta
+
+    Meta set on the batch since, e.g. by `keep`, is added to every item, and wins over the item's
+    own. So this shows every record all of them:
+        [batch: , keep: all, unbatch: ]
+    The content may have changed, but must still be a list with one entry per item. To split any
+    other list, use `jq: .[]`.
+    """
+
+    def transform_record(self, record):
+        meta = dict(record.meta)
+        items = meta.pop("items", None)
+        if items is None:
+            raise ValueError("not a batch: there is no `items` in its meta")
+        if not isinstance(record.content, list) or len(record.content) != len(items):
+            raise ValueError(f"the content is no longer a list of the batch's {len(items)} item(s)")
+        for content, item in zip(record.content, items):
+            yield Record(content, {**item, **meta})

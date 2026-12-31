@@ -209,6 +209,16 @@ transform:
 
 A `sink` inside `do` gets the records of every round.
 
+Use `batch` to collect records into a list, and `unbatch` to split it again. Each record gets its own `meta` back, plus anything saved on the batch, so this shows every record all the others:
+
+```yaml
+transform:
+  - batch:
+  - keep: all
+  - unbatch:
+  - render: "{{ content }} is one of {{ meta.all | length }}"
+```
+
 Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
 
 ```yaml
@@ -234,7 +244,7 @@ sink:
   stdout:
 ```
 
-More flows are in [examples/flows_1.0](./examples/flows_1.0).
+More flows are in [examples/flows_1.0](./examples/flows_1.0). One of them, [06_town_square.yml](./examples/flows_1.0/06_town_square.yml), combines `repeat`, `batch` and `unbatch` to simulate a group of people arguing about the news.
 
 ## Nodes
 
