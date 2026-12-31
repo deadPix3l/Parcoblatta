@@ -74,7 +74,7 @@ class TreeSitterNode(ScalarModel, Node):
 
     @model_validator(mode="after")
     def _compiles(self):
-        self._queries
+        _ = self._queries
         return self
 
     @cached_property

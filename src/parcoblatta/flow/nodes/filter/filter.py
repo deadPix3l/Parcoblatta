@@ -22,7 +22,7 @@ class FilterNode(ScalarModel, Node):
     @model_validator(mode="after")
     def _compiles(self):
         try:
-            self._matches
+            _ = self._matches
         except TemplateError as e:
             raise ValueError(f"bad condition {self.condition!r}: {e}") from e
         return self

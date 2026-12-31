@@ -28,7 +28,7 @@ class PythonNode(ScalarModel, Node):
 
     @model_validator(mode="after")
     def _compiles(self):
-        self._func
+        _ = self._func
         return self
 
     @cached_property
