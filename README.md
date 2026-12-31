@@ -174,6 +174,21 @@ transform:
         - llm: {model: anthropic:claude-haiku-5-5}
 ```
 
+Use `match` to pick transforms by a value. `value` is an expression like in `filter`, and each case is a value it can equal; without `else`, records that match no case pass through unchanged:
+
+```yaml
+transform:
+  - match:
+      value: meta.file.suffix
+      cases:
+        .py:
+          - treesitter: (function_definition) @function
+        .md:
+          - llm: {model: anthropic:claude-haiku-5-5}
+      else:
+        - limit: 10
+```
+
 Use `!env NAME` to read a value from an environment variable, or `{env: NAME}` inside a quoted `!env` string to fill in part of one. Loading fails if a variable is not set:
 
 ```yaml
