@@ -19,6 +19,8 @@ def echo(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
 
 
 def llm(**kw):
+    if "model" not in kw.get("spec", {}):
+        kw.setdefault("model", "test")
     return LlmNode(**kw)
 
 
@@ -56,13 +58,13 @@ def test_loads_without_api_key(monkeypatch):
 
 def test_rejects_bad_template():
     with pytest.raises(ValidationError):
-        LlmNode(prompt="{{ unclosed")
+        llm(prompt="{{ unclosed")
 
 
 def test_model_goes_in_spec():
     t = llm(model="openai:gpt-4o", spec={"instructions": "terse"})
     assert (t.spec.model, t.spec.instructions) == ("openai:gpt-4o", "terse")
-    assert llm().spec.model is None  # the default spec is not changed
+    assert LlmNode.model_fields["spec"].default.model is None  # the default spec is not changed
 
 
 def test_rejects_two_models():
@@ -70,8 +72,20 @@ def test_rejects_two_models():
         llm(model="openai:gpt-4o", spec={"model": "openai:gpt-4o-mini"})
 
 
+@pytest.mark.parametrize("bad", [{}, {"prompt": "hi"}, {"spec": {"instructions": "terse"}}])
+def test_requires_a_model(bad):
+    with pytest.raises(ValidationError, match="set a model"):
+        LlmNode(**bad)
+
+
+@pytest.mark.parametrize("prompt", ["review {{ content }}", "{{content}}", "review this"])
+def test_scalar_prompt_is_explained(prompt):
+    with pytest.raises(ValidationError, match="use `prompt:`"):
+        LlmNode.model_validate(prompt)
+
+
 @pytest.mark.parametrize("yaml, expected", [
-    ("llm: 'review {{ content }}'", LlmNode(prompt="review {{ content }}")),
+    ("llm: anthropic:claude-opus-5-5", LlmNode(model="anthropic:claude-opus-5-5")),
     ("llm: {model: 'openai:gpt-4o', prompt: hi}", LlmNode(spec={"model": "openai:gpt-4o"}, model="openai:gpt-4o", prompt="hi")),
     ("llm: {spec: {model: 'anthropic:claude-opus-5-5', instructions: terse}}",
      LlmNode(spec={"model": "anthropic:claude-opus-5-5", "instructions": "terse"})),

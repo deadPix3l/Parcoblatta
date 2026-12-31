@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import time
 from dataclasses import replace
 from datetime import timedelta
@@ -46,12 +47,15 @@ class LlmNode(ScalarModel, Node):
     `model` is a `provider:model` name, e.g. `anthropic:claude-opus-5-5`, `openai:gpt-4o`,
     `ollama:llama3`; the provider's API key comes from its usual environment variable
     (`ANTHROPIC_API_KEY`, ...). `spec` is a pydantic-ai agent spec for anything else, e.g.
-    `{instructions: ...}`; it can also hold the `model`.
+    `{instructions: ...}`; it can also hold the `model`. One of the two must set it.
+    `llm: provider:model` is short for `llm: {model: provider:model}`.
 
     `cache: true` saves replies in `~/.cache/parcoblatta/llm` (or under `$XDG_CACHE_HOME`) and
     reuses them for the same prompt and spec. A reply expires 30 days after it was saved, however
     often it is used; `cache: {expiry: 7d}` changes that.
     """
+    _scalar_field = "model"
+
     prompt: TextFileScalarModel | None = None
     model: str | None = None
     spec: AgentSpec = AgentSpec()
@@ -70,9 +74,13 @@ class LlmNode(ScalarModel, Node):
     @model_validator(mode="after")
     def _model_goes_in_spec(self):
         if self.model is not None:
+            if re.search(r"\s|{{", self.model):
+                raise ValueError(f"{self.model!r} looks like a prompt, not a model; use `prompt:`")
             if self.spec.model not in (None, self.model):
                 raise ValueError("set the model once: in `model` or in `spec`")
             self.spec = self.spec.model_copy(update={"model": self.model})
+        if self.spec.model is None:
+            raise ValueError("set a model, e.g. `model: anthropic:claude-opus-5-5`")
         return self
 
     @cached_property
