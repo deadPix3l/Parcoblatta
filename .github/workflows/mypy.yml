@@ -1,0 +1,25 @@
+on:
+  workflow_call:
+    outputs:
+      mypy:
+        description: Mypy errors
+        value: ${{ jobs.mypy.outputs.total }}
+
+jobs:
+  mypy:
+    runs-on: ubuntu-slim
+    outputs:
+      total: ${{ steps.mypy.outputs.total }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+
+      # mypy needs the dependencies installed to resolve their types
+      - run: pip install '.[astgrep,wasm]' mypy
+
+      - id: mypy
+        run: echo "total=$(mypy src | awk '/^Found/ {print $2} /^Success/ {print 0}')" >> "${GITHUB_OUTPUT}"

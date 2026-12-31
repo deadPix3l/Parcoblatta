@@ -81,6 +81,8 @@ class KafkaNode(Node):
 
     @json_or_string
     def write(self, record: str) -> None:
+        if self._producer is None:
+            raise TypeError("cannot produce from kafka source")
         for topic in self.topic:
             self._producer.produce(topic, value=record.encode("utf-8"), on_delivery=_log_delivery)
         self._producer.poll(0)

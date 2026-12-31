@@ -42,7 +42,7 @@ class LlmNode(ScalarModel, Node):
     @model_validator(mode="after")
     def _compiles(self):
         try:
-            self._templates
+            _ = self._templates
         except (OSError, TemplateError) as e:
             raise ValueError(f"bad prompt template: {e}") from e
         return self

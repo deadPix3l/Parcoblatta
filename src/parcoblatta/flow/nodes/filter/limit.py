@@ -51,7 +51,7 @@ class RateLimitNode(ScalarModel, Node):
         it = iter(records)
         yield from islice(it, 1)
         for record in it:
-            logger.info("sleeping for %f seconds" % wait_time)
+            logger.info("sleeping for %f seconds", wait_time)
             sleep(wait_time)
             yield record
 

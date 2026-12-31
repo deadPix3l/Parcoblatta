@@ -28,17 +28,17 @@ class PythonNode(ScalarModel, Node):
 
     @model_validator(mode="after")
     def _compiles(self):
-        self._func
+        _ = self._func
         return self
 
     @cached_property
     def _func(self) -> Callable[[Any, dict], Iterator[Any]]:
-        scope = {}
+        scope: dict = {}
         try:
             # insert the parsed code: indenting the text would alter multi-line strings
             module = ast.parse("def transform(content, meta): pass")
             module.body[0].body = ast.parse(self.code).body
-            exec(compile(module, "<python transform>", "exec"), scope)
+            exec(compile(module, "<python transform>", "exec"), scope) # noqa: S102
         except (SyntaxError, ValueError) as e:
             raise ValueError(f"bad python code: {e}") from e
         if not isgeneratorfunction(scope["transform"]):

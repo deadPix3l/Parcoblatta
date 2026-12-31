@@ -39,6 +39,11 @@ def test_multi_node_capture_is_a_list():
     assert [[p["text"] for p in m["captures"]["p"]] for m in t("def f(a, b): pass\ndef g(c): pass\n")] == [["a", "b"]]
 
 
+def test_empty_capture_text_is_a_string():
+    t = TreeSitterNode(query="(function_definition body: (block) @body)")
+    assert [m["captures"]["body"]["text"] for m in t("def f():\n")] == [""]
+
+
 def test_keeps_meta():
     out = list(TreeSitterNode(query=FUNCS).stream([Record(SOURCE, {"file": "x.py"})]))
     assert [r.meta for r in out] == [{"file": "x.py"}] * 2

@@ -5,6 +5,7 @@
 
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Ruff](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/ruff.svg)
+![Mypy](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/mypy.svg)
 ![Wily](https://raw.githubusercontent.com/deadPix3l/Parcoblatta/badges/master/wily.svg)
 
 - (n) A Pennsylvania Wood Cockroach

@@ -33,7 +33,7 @@ class RenderNode(TextFileScalarModel, Node):
     @model_validator(mode="after")
     def _compiles(self):
         try:
-            self._templates
+            _ = self._templates
         except (OSError, TemplateError) as e:
             raise ValueError(f"bad template: {e}") from e
         return self

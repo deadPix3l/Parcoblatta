@@ -3,7 +3,8 @@ from __future__ import annotations
 import logging
 from contextlib import ExitStack
 from itertools import chain
-from typing import Any, Iterable
+from typing import Any
+from collections.abc import Iterable
 
 from pydantic import BaseModel, Field
 
